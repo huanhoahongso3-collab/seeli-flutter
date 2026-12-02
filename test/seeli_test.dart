@@ -6,6 +6,7 @@ import 'package:seeli/core/app_store.dart';
 import 'package:seeli/core/date_text.dart';
 import 'package:seeli/core/l10n.dart';
 import 'package:seeli/core/models.dart';
+import 'package:seeli/hybrid/hybrid_entry.dart';
 import 'package:seeli/main.dart';
 import 'package:seeli/ui/screens/auth_screens.dart';
 import 'package:seeli/ui/screens/home_screen.dart';
@@ -212,6 +213,14 @@ void main() {
 
       await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
       expect(find.byType(SettingsScreen), findsOneWidget);
+    });
+
+    test('HybridFeatureRegistry normalizes and resolves feature routes', () {
+      expect(HybridFeatureRegistry.normalize('feature:memories'), 'memories');
+      expect(HybridFeatureRegistry.normalize('/connect'), 'connect');
+      expect(HybridFeatureRegistry.build('feature:memories'), isA<MemoriesScreen>());
+      expect(HybridFeatureRegistry.build('settings'), isA<SettingsScreen>());
+      expect(HybridFeatureRegistry.build('unknown'), isA<HomeScreen>());
     });
   });
 }
