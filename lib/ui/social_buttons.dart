@@ -105,10 +105,12 @@ class SocialAuthHelper {
     final fullName = [cred.givenName, cred.familyName]
         .where((s) => s != null && s.isNotEmpty)
         .join(' ');
+    // Apple puts the hashed nonce in the token's `nonce` claim, and the API
+    // compares that claim to this value as is (same as the native iOS app).
     return ApiClient.shared.signInWithProvider(
       provider: 'apple',
       idToken: idToken,
-      nonce: rawNonce,
+      nonce: nonce,
       name: fullName.isEmpty ? null : fullName,
       authorizationCode: cred.authorizationCode,
     );
