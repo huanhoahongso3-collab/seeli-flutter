@@ -52,20 +52,7 @@ jobs:
             printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
           fi
           if [ -f android/build.gradle.kts ]; then
-            cat << 'EOF' >> android/build.gradle.kts
-
-subprojects {
-    if (project.name != "app") {
-        afterEvaluate {
-            plugins.withId("com.android.library") {
-                extensions.configure<com.android.build.gradle.LibraryExtension> {
-                    compileSdk = 37
-                }
-            }
-        }
-    }
-}
-EOF
+            printf '\nsubprojects {\n    if (project.name != "app") {\n        afterEvaluate {\n            plugins.withId("com.android.library") {\n                extensions.configure<com.android.build.gradle.LibraryExtension> {\n                    compileSdk = 37\n                }\n            }\n        }\n    }\n}\n' >> android/build.gradle.kts
           fi
       - run: flutter pub get
       - run: flutter build apk --debug
