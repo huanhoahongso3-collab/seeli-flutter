@@ -155,7 +155,7 @@ class _LoginScreenState extends State<LoginScreen> {
             onPressed: _loading ? null : widget.onSignUp,
           ),
           const SizedBox(height: 28),
-          Center(child: LanguageSwitch()),
+          const Center(child: LanguageSwitch()),
           const SizedBox(height: 24),
         ],
       ),
