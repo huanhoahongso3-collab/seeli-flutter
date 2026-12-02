@@ -35,33 +35,30 @@ jobs:
           channel: stable
           cache: true
       - name: Generate Android runner & apply SEELI native overlay
+        run: scripts/setup_native.sh android
+      - name: Android signing key (optional)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          mkdir -p /tmp/android_overlay
-          cp -r android/app/src/main/* /tmp/android_overlay/
-          rm -rf android
-          flutter create --platforms=android --org com.tunnaduong --project-name seeli .
-          rm -rf android/app/src/main/kotlin/*
-          cp -r /tmp/android_overlay/* android/app/src/main/
-          # Ensure compileSdk/targetSdk = 37, minSdk >= 26, and enable coreLibraryDesugaring
-          sed -i 's/compileSdk = flutter.compileSdkVersion/compileSdk = 37/g' android/app/build.gradle.kts || true
-          sed -i 's/targetSdk = flutter.targetSdkVersion/targetSdk = 37/g' android/app/build.gradle.kts || true
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 26/g' android/app/build.gradle.kts || true
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 26/g' android/app/build.gradle || true
-          if [ -f android/app/build.gradle.kts ]; then
-            sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' android/app/build.gradle.kts
-            printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "No signing secrets: the APK uses a throwaway debug key, so Google Sign-In will fail."
+            exit 0
           fi
-          if [ -f android/build.gradle.kts ]; then
-            printf '\nsubprojects {\n    if (project.name != "app") {\n        afterEvaluate {\n            plugins.withId("com.android.library") {\n                extensions.configure<com.android.build.gradle.LibraryExtension> {\n                    compileSdk = 37\n                }\n            }\n        }\n    }\n}\n' >> android/build.gradle.kts
-          fi
+          mkdir -p secrets
+          echo "$KEYSTORE_BASE64" | base64 -d > secrets/upload.jks
+          printf 'storeFile=upload.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > secrets/key.properties
       - run: flutter pub get
-      - run: flutter build apk --debug
+      - run: flutter build apk --release
       - name: Stage APK
-        run: cp build/app/outputs/flutter-apk/app-debug.apk Seeli-dev-debug.apk
+        run: cp build/app/outputs/flutter-apk/app-release.apk Seeli-dev.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Seeli-dev-debug.apk
-          path: Seeli-dev-debug.apk
+          name: Seeli-dev.apk
+          path: Seeli-dev.apk
 
   build-ios:
     needs: analyze-and-test
@@ -73,14 +70,7 @@ jobs:
           channel: stable
           cache: true
       - name: Generate iOS runner & apply SEELI native overlay
-        run: |
-          flutter create --platforms=ios --org com.tunnaduong --project-name seeli .
-          cp native/ios/Runner/AppDelegate.swift ios/Runner/AppDelegate.swift
-          cp native/ios/Runner/Info.plist ios/Runner/Info.plist
-          cp native/ios/Runner/Runner.entitlements ios/Runner/Runner.entitlements
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 27.2;/g' ios/Runner.xcodeproj/project.pbxproj
-          sed -i '' "s/# platform :ios, .*/platform :ios, '27.2'/" ios/Podfile
-          grep -q "^platform :ios" ios/Podfile || sed -i '' "1s/^/platform :ios, '27.2'\n/" ios/Podfile
+        run: scripts/setup_native.sh ios
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
       - name: Package unsigned IPA
@@ -108,5 +98,5 @@ jobs:
           prerelease: true
           generate_release_notes: true
           files: |
-            artifacts/Seeli-dev-debug.apk/Seeli-dev-debug.apk
+            artifacts/Seeli-dev.apk/Seeli-dev.apk
             artifacts/Seeli-dev.ipa/Seeli-dev.ipa
