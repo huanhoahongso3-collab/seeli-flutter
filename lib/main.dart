@@ -188,44 +188,51 @@ class _RootViewState extends State<_RootView> {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    if (!store.initialized) {
-      final c = SeeliColors.of(context);
-      return Scaffold(
-        backgroundColor: c.bg,
-        body: const Center(child: EyeLogo(size: 44)),
-      );
-    }
-    if (!store.isLoggedIn) {
-      if (_showSignUp) {
-        return SignUpScreen(onBack: () => setState(() => _showSignUp = false));
-      }
-      return LoginScreen(onSignUp: () => setState(() => _showSignUp = true));
-    }
-
-    if (store.welcomePending) {
-      return AccountCreatedScreen(
-        onContinue: () {
-          store.welcomePending = false;
-          store.refreshClock();
-        },
-      );
-    }
-
-    return PopScope(
-      canPop: store.path.isEmpty,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && store.path.isNotEmpty) {
-          store.pop();
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        if (!store.initialized) {
+          final c = SeeliColors.of(context);
+          return Scaffold(
+            backgroundColor: c.bg,
+            body: const Center(child: EyeLogo(size: 44)),
+          );
         }
+        if (!store.isLoggedIn) {
+          if (_showSignUp) {
+            return SignUpScreen(
+                onBack: () => setState(() => _showSignUp = false));
+          }
+          return LoginScreen(
+              onSignUp: () => setState(() => _showSignUp = true));
+        }
+
+        if (store.welcomePending) {
+          return AccountCreatedScreen(
+            onContinue: () {
+              store.welcomePending = false;
+              store.refreshClock();
+            },
+          );
+        }
+
+        return PopScope(
+          canPop: store.path.isEmpty,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && store.path.isNotEmpty) {
+              store.pop();
+            }
+          },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: KeyedSubtree(
+              key: ValueKey(store.path.length),
+              child: _buildRoute(store.path.isEmpty ? null : store.path.last),
+            ),
+          ),
+        );
       },
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 220),
-        child: KeyedSubtree(
-          key: ValueKey(store.path.length),
-          child: _buildRoute(store.path.isEmpty ? null : store.path.last),
-        ),
-      ),
     );
   }
 

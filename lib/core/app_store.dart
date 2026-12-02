@@ -123,12 +123,17 @@ class AppStore extends ChangeNotifier {
 
   Future<void> init() async {
     try {
-      await L10n.shared.init();
-      await api.init();
+      try {
+        await L10n.shared.init().timeout(const Duration(seconds: 3));
+      } catch (_) {}
+      try {
+        await api.init().timeout(const Duration(seconds: 3));
+      } catch (_) {}
       api.onUnauthorized = clearSession;
 
       try {
-        _docsDir = await getApplicationDocumentsDirectory();
+        _docsDir = await getApplicationDocumentsDirectory()
+            .timeout(const Duration(seconds: 3));
         _outboxDir = Directory('${_docsDir!.path}/outbox');
         if (!await _outboxDir!.exists()) {
           await _outboxDir!.create(recursive: true);
@@ -136,17 +141,17 @@ class AppStore extends ChangeNotifier {
       } catch (_) {}
 
       try {
-        await _loadPrefs();
+        await _loadPrefs().timeout(const Duration(seconds: 3));
       } catch (_) {}
       try {
-        await _loadCache();
+        await _loadCache().timeout(const Duration(seconds: 3));
       } catch (_) {}
       isLoggedIn = api.isLoggedIn;
 
       try {
         await NotificationService.init(onSelectNotification: (payload) {
           if (payload != null) handleDeepLink(payload);
-        });
+        }).timeout(const Duration(seconds: 3));
       } catch (_) {}
 
       unawaited(_initPushGracefully());

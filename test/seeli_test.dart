@@ -1,8 +1,11 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:seeli/core/app_store.dart';
 import 'package:seeli/core/date_text.dart';
 import 'package:seeli/core/l10n.dart';
 import 'package:seeli/core/models.dart';
+import 'package:seeli/main.dart';
+import 'package:seeli/ui/screens/auth_screens.dart';
 
 void main() {
   group('L10n .strings parser', () {
@@ -87,5 +90,21 @@ void main() {
       expect('秋の風、静かな午後。'.isMostlyCJK, isTrue);
       expect('Morning light over the hill.'.isMostlyCJK, isFalse);
     });
+  });
+
+  testWidgets('SeeliApp renders loading then LoginScreen', (tester) async {
+    AppStore.shared.initialized = false;
+    AppStore.shared.isLoggedIn = false;
+    await tester.pumpWidget(const SeeliApp());
+    expect(find.byType(SeeliApp), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+
+    AppStore.shared.initialized = true;
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    AppStore.shared.notifyListeners();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.text('SEELI'), findsOneWidget);
   });
 }
