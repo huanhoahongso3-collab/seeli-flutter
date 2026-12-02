@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Seeli" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/seeli_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="seeli_bg">#F6F5F0</color>
+    <color name="seeli_green">#5F6B4E</color>
+    <color name="ic_launcher_background">#FEFBF0</color>
+</resources>
