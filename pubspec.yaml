@@ -34,7 +34,6 @@ dependencies:
   timezone: ^0.10.0
   firebase_core: ^3.8.1
   firebase_messaging: ^15.1.6
-  workmanager: ^0.5.2
   home_widget: ^0.7.0
   dynamic_color: ^1.7.0
 

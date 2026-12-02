@@ -69,7 +69,9 @@ jobs:
           cp native/ios/Runner/AppDelegate.swift ios/Runner/AppDelegate.swift
           cp native/ios/Runner/Info.plist ios/Runner/Info.plist
           cp native/ios/Runner/Runner.entitlements ios/Runner/Runner.entitlements
-          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 16.0;/g' ios/Runner.xcodeproj/project.pbxproj
+          sed -i '' "s/# platform :ios, .*/platform :ios, '16.0'/" ios/Podfile
+          grep -q "^platform :ios" ios/Podfile || sed -i '' "1s/^/platform :ios, '16.0'\n/" ios/Podfile
       - run: flutter pub get
       - run: flutter build ios --release --no-codesign
       - name: Package unsigned IPA
