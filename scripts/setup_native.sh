@@ -60,6 +60,8 @@ setup_android() {
                s/targetSdk = flutter\.targetSdkVersion/targetSdk = ${ANDROID_COMPILE_SDK}/;
                s/minSdk = flutter\.minSdkVersion/minSdk = ${ANDROID_MIN_SDK}/;
                s/compileOptions \{/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/" "$gradle"
+  # Inside build.gradle.kts `java` is the Gradle extension, so import the class.
+  { echo 'import java.util.Properties'; cat "$gradle"; } > "$gradle.tmp" && mv "$gradle.tmp" "$gradle"
   cat >> "$gradle" <<'EOF'
 
 dependencies {
@@ -69,7 +71,7 @@ dependencies {
 // SEELI: sign with the key in secrets/key.properties when it exists (see scripts/setup_native.sh).
 val seeliKeyFile = rootProject.file("../secrets/key.properties")
 if (seeliKeyFile.exists()) {
-    val seeliKey = java.util.Properties().apply { seeliKeyFile.inputStream().use { load(it) } }
+    val seeliKey = Properties().apply { seeliKeyFile.inputStream().use { load(it) } }
     android {
         signingConfigs {
             create("seeli") {
