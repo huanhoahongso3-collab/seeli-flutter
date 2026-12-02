@@ -40,7 +40,7 @@ class DateText {
       case AppLanguage.ja:
         final (era, year) = _wareki(d);
         final y = year == 1 ? '元' : kanji(year);
-        return '$era${y}年${kanji(d.month)}月${kanji(d.day)}日';
+        return '$era$y年${kanji(d.month)}月${kanji(d.day)}日';
       case AppLanguage.vi:
         final weekday = DateFormat('EEEE', 'vi').format(d);
         return _capFirst('$weekday, ${d.day} tháng ${d.month}, ${d.year}');
