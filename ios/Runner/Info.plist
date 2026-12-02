@@ -55,10 +55,10 @@
 	<string>SEELI uses the camera to capture moments and scan friend QR codes.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>SEELI optionally records the city or neighborhood where a moment was captured.</string>
+	<key>SEELIAPIURL</key>
+	<string>https://api.seeli.cam</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
-	<key>UIMainStoryboardFile</key>
-	<string>Main</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>

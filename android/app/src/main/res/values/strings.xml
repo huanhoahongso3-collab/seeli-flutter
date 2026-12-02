@@ -5,4 +5,7 @@
     <string name="widget_words_desc">Một lời bạn từng để lại — không phải ảnh, mà là con chữ.</string>
     <string name="widget_today_name">Hôm nay</string>
     <string name="widget_words_name">Lời của ngày hôm ấy</string>
+    <string name="app_lock_service_label">Khóa ứng dụng SEELI</string>
+    <string name="app_lock_service_summary">Khóa Instagram, Facebook… cho đến khi bạn chụp một bức ảnh mới trên SEELI.</string>
+    <string name="app_lock_service_description">SEELI chỉ dùng quyền này để biết ứng dụng nào vừa được mở (tên gói), rồi che các ứng dụng bạn đã chọn bằng màn hình khóa. SEELI không đọc nội dung màn hình, không ghi lại thao tác gõ phím và không gửi thông tin này đi đâu.</string>
 </resources>

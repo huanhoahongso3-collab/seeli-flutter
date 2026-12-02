@@ -68,6 +68,33 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - name: Sync native Swift sources into Runner.xcodeproj
+        run: |
+          ruby -e '
+            require "xcodeproj"
+            proj = Xcodeproj::Project.open("ios/Runner.xcodeproj")
+            target = proj.targets.find { |t| t.name == "Runner" }
+            group = proj.main_group["Runner"]
+            existing = target.source_build_phase.files.map { |f| f.file_ref&.real_path.to_s }
+            target.source_build_phase.files.each do |bf|
+              p = bf.file_ref&.real_path.to_s
+              if p.end_with?(".swift") && !File.exist?(p)
+                bf.remove_from_project
+              end
+            end
+            Dir.glob("ios/Runner/**/*.swift").sort.each do |path|
+              abs = File.expand_path(path)
+              next if existing.include?(abs)
+              rel = path.sub(%r{^ios/Runner/}, "")
+              ref = group.find_file_by_path(rel) || group.new_file(rel)
+              target.source_build_phase.add_file_reference(ref)
+            end
+            target.build_configurations.each do |cfg|
+              cfg.build_settings["SWIFT_VERSION"] = "5.0"
+              cfg.build_settings["IPHONEOS_DEPLOYMENT_TARGET"] = "17.0"
+            end
+            proj.save
+          '
       - run: flutter build ios --release --no-codesign
       - name: Package unsigned IPA
         run: |

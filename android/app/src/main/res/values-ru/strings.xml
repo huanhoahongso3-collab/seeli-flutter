@@ -4,4 +4,7 @@
     <string name="widget_words_desc">Слова, оставленные однажды — не фото, а только строки.</string>
     <string name="widget_today_name">Сегодня</string>
     <string name="widget_words_name">Слова того дня</string>
+    <string name="app_lock_service_label">Блокировка SEELI</string>
+    <string name="app_lock_service_summary">Блокирует Instagram, Facebook… пока вы не сделаете новое фото в SEELI.</string>
+    <string name="app_lock_service_description">SEELI использует это только чтобы узнать, какое приложение открыто (имя пакета), и закрыть выбранные приложения экраном блокировки. SEELI не читает содержимое экрана, не записывает ввод и никуда не передаёт эти данные.</string>
 </resources>

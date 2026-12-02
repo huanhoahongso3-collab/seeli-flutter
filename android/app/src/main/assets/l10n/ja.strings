@@ -1,0 +1,454 @@
+/* Common */
+"common.back" = "戻る";
+"common.cancel" = "キャンセル";
+"common.close" = "閉じる";
+"common.delete" = "削除";
+"common.home" = "ホーム";
+"common.save" = "保存";
+
+/* Auth */
+"login.title" = "おかえりなさい。";
+"login.button" = "ログイン";
+"login.noAccount" = "アカウントをお持ちでない方";
+"login.signUp" = "新規登録";
+"login.localNote" = "写真は安全にしまわれ、約30日後にまた帰ってきます。";
+"field.email" = "メールアドレス";
+"field.password" = "パスワード";
+"field.password.hint" = "8文字以上";
+"field.name" = "表示名";
+"field.name.placeholder" = "例：Phát";
+"field.handle" = "ユーザー名";
+"field.bio" = "自己紹介";
+"field.bio.placeholder" = "どんな景色を見るのが好き？";
+"signup.header" = "SEELIをはじめる。";
+"signup.title" = "アカウント作成";
+"signup.subtitle" = "いいねも、フォロワーもない。あるのは、あなたが本当に見たものだけ。";
+"signup.promise" = "撮った写真はすぐには見られないこと、友だちは実際に会った人だけであることを理解しました。";
+"signup.button" = "アカウントを作成";
+"created.title" = "アカウントが作成されました。";
+"created.welcome" = "ようこそ、%@さん。";
+"created.p1" = "たくさん残すより、よく見る。";
+"created.p2" = "撮ったら、手放す。約30日後、また出会えます。";
+"created.p3" = "実際に会った人と、QRコードでつながる。";
+"created.start" = "はじめる";
+
+/* Home */
+"home.question" = "今日は、何が見えた？";
+"home.sleeping" = "%d枚の写真が、再会の日を待っています。";
+"home.reunion.title" = "ある瞬間が、帰ってきました";
+"home.reunion.one" = "今日の目で、もう一度見てみよう。";
+"home.reunion.many" = "%d枚の瞬間が待っています。";
+
+/* Camera */
+"camera.title" = "撮影";
+"camera.hint" = "撮った写真は、すぐには見られません。";
+"camera.shutter" = "シャッター";
+"camera.released" = "手放しました。";
+"camera.denied" = "見たものを残すために、カメラへのアクセスを許可してください。";
+"camera.openSettings" = "設定を開く";
+"camera.unavailable" = "この端末にはカメラがありません。\nシャッターを押して、体験を試すことができます。";
+
+/* Post */
+"post.subtitle" = "写真に、ひと言を添える。";
+"post.hidden.title" = "写真は、今は見られません。";
+"post.hidden.body" = "時間が経つと、思いがけないタイミングで\nまた出会えます。";
+"post.hidden.auto" = "撮影日時は自動で記録されます。";
+"post.note.title" = "この瞬間に、ひと言。";
+"post.note.subtitle" = "見えたものや、感じたことを残してみよう。";
+"post.note.placeholder" = "何が見えた？ 何を感じた？";
+"post.place.title" = "場所を記録する";
+"post.place.private" = "自分の思い出にのみ保存されます。";
+"post.place.locating" = "現在地を確認中…";
+"post.place.off" = "場所は記録しません。";
+"post.next" = "次へ";
+"post.next.hint" = "次の画面で、届ける相手を選びます。";
+
+/* Audience */
+"audience.subtitle" = "届ける相手を選ぶ。";
+"audience.title" = "この景色を、誰と分かち合う？";
+"audience.hint" = "投稿ごとに、公開範囲を選べます。";
+"audience.onlyMe.desc" = "自分の記録として残す";
+"audience.circle.desc" = "つながっている友だちに届ける";
+"audience.public.desc" = "すべての人に公開";
+"audience.soon" = "準備中";
+"audience.lock.title" = "あなたの写真は、すぐには見られません。";
+"audience.lock.body" = "公開範囲にかかわらず、時間をおいて再び出会います。";
+"audience.submit" = "この設定で投稿する";
+"audience.cancel" = "キャンセルして戻る";
+
+/* Posted */
+"posted.title" = "手放しました。";
+"posted.body" = "写真は、しまわれました。\n約30日後、またあなたのもとに帰ってきます。";
+"posted.lookUp" = "さあ、スマホを置いて、\nまわりの世界を見てみよう。";
+"posted.home" = "ホームへ戻る";
+
+/* Connect */
+"connect.subtitle" = "誰かの見た世界に、出会う。";
+"connect.qr.title" = "QRコードでつながる";
+"connect.qr.body" = "実際に会った人と、QRコードを交換しよう。";
+"connect.feed.title" = "誰かの見た世界";
+"connect.feed.subtitle" = "写真との再会から、新しい視点へ。";
+"connect.place" = "撮影場所";
+"connect.prompt" = "この景色から、何を感じた？";
+"connect.send" = "自分の視点を届ける";
+"connect.edit" = "届けた視点を編集する";
+"connect.sent" = "あなたが届けた視点";
+"connect.privacy" = "コメントは、投稿者とあなたにだけ表示されます。";
+"connect.comment.placeholder" = "感じたことを書いてみよう…";
+"connect.empty" = "まだサークルに誰もいません。\n会って、QRコードを交換しよう。";
+
+/* Memories */
+"memories.subtitle" = "自分が見た世界を、言葉でたどる。";
+"memories.count" = "今月の記録　%d件";
+"memories.empty" = "今月の記録はまだありません。\n今日は、何が見えた？";
+"memories.footer" = "写真ではなく、残した言葉から思い出す。";
+"memories.wordsOfDay" = "その日のことば";
+"memories.noWords" = "言葉のない、ひととき。";
+"memories.comments" = "コメントを見る（%d）";
+"memories.reunited" = "再会済み";
+"memories.sleeping" = "おやすみ中";
+"memories.delete.title" = "この思い出を削除しますか？";
+"memories.delete.body" = "写真とことばは完全に削除され、元に戻せません。";
+"comments.title" = "コメント";
+"comments.empty" = "まだコメントはありません。\n友だちが視点を届けると、ここに表示されます。";
+
+/* Reunion */
+"reunion.subtitle" = "ある瞬間との、再会。";
+"reunion.daysAgo" = "%d日前、あなたはこれを見ていました。";
+"reunion.then" = "あのとき";
+"reunion.now" = "今、何が見える？";
+"reunion.now.hint" = "同じ写真でも、あなたはもう少し変わっているかもしれない。";
+"reunion.placeholder" = "今日のあなたの視点…";
+"reunion.save" = "新しい視点を残す";
+"reunion.saved" = "保存しました";
+
+/* Profile */
+"profile.subtitle" = "SEELIと、あなたのこと。";
+"profile.edit" = "プロフィールを編集";
+"profile.section" = "つながりと設定";
+"profile.friends" = "友だち・サークル";
+"profile.friends.sub" = "つながる相手と共有先を管理";
+"profile.privacy" = "プライバシーと安全";
+"profile.privacy.sub" = "公開範囲・ブロック・報告を管理";
+"profile.settings" = "設定";
+"profile.settings.sub" = "アカウントと通知の設定";
+"profile.verified.sub" = "本人確認機能について（今後対応）";
+"profile.footer" = "自分のペースで、世界とつながろう。";
+"friends.subtitle" = "実際に会った人たち。";
+"friends.count" = "サークルには%d人";
+
+/* Friend */
+"friend.subtitle" = "つながっている人";
+"friend.bio" = "自己紹介";
+"friend.bio.empty" = "自己紹介はまだありません。";
+"friend.memo" = "あなたにだけ見えるメモ";
+"friend.memo.hint" = "このメモは相手には表示されません。";
+"friend.memo.placeholder" = "どこで出会った？";
+"friend.safety" = "関係と安全の管理";
+"friend.report" = "問題を報告";
+"friend.report.sub" = "このアカウントを運営に知らせる";
+"friend.report.confirm" = "このアカウントを報告しますか？";
+"friend.reported" = "ありがとうございます。報告を受け付けました。";
+"friend.block" = "ブロック";
+"friend.block.sub" = "相手とのやり取りを停止する";
+"friend.block.confirm" = "この人をブロックしますか？サークルから外れます。";
+"friend.remove" = "友だちを削除";
+"friend.remove.sub" = "この人とのつながりを解除する";
+"friend.remove.confirm" = "この人とのつながりを解除しますか？";
+"friend.footer" = "つながりは、いつでも自分で見直せます。";
+"friend.gone" = "このコンテンツは見つかりません。";
+
+/* Privacy */
+"privacy.default" = "投稿時のデフォルト公開範囲";
+"privacy.p1" = "写真は撮影直後には見られません。友だちも同じです。";
+"privacy.p2" = "場所は、あなた自身の思い出にのみ保存されます。";
+"privacy.p3" = "コメントは、投稿者とコメントした人にだけ表示されます。";
+"privacy.p4" = "いいね、フォロワー、閲覧数、ランキングはありません。";
+"privacy.blocked" = "ブロック中のユーザー";
+"privacy.blocked.empty" = "ブロックしている人はいません。";
+"privacy.unblock" = "ブロック解除";
+
+/* Settings */
+"settings.language" = "言語";
+"settings.notifications" = "通知";
+"settings.notifications.reunion" = "写真が帰ってきたときに通知";
+"settings.notifications.hint" = "SEELIが届ける通知は、写真との再会だけです。";
+"settings.demo" = "デモモード";
+"settings.demo.toggle" = "約1分で写真が帰ってくる";
+"settings.demo.hint" = "30日待たずに再会体験を試すための機能です。オンにした後に撮った写真に適用されます。";
+"settings.account" = "アカウント";
+"settings.logout" = "ログアウト";
+"settings.logout.confirm" = "SEELIからログアウトしますか？";
+"settings.delete" = "アカウントを削除";
+"settings.delete.confirm" = "アカウントを完全に削除しますか？";
+"settings.delete.body" = "写真、思い出、つながりはすべてSEELIから完全に削除され、元に戻せません。Appleでサインインしている場合、Apple IDへのSEELIのアクセスも取り消されます。";
+"verified.title" = "Verified Account";
+"verified.body" = "本人確認機能は現在準備中です。より安心してつながれるようにします。";
+
+/* QR */
+"myqr.title" = "マイQRコード";
+"myqr.subtitle" = "会った人に、このコードを見せよう。";
+"myqr.hint" = "実際に会ったときに、このコードを読み取ってもらうか、8文字のコードを伝えましょう。";
+"myqr.scan" = "相手のコードを読み取る";
+"scan.hint" = "友だちのQRコードを枠の中に入れてください。";
+"scan.unavailable" = "この端末ではカメラを使用できません。";
+"scan.manual" = "またはQRコードの下の8文字のコードを入力";
+"scan.add" = "追加";
+"scan.invalid" = "無効なコードです。コードは8文字です。";
+"addFriend.question" = "この人と実際に会いましたか？\nリクエストを送り、承認されるとつながります。";
+"addFriend.connect" = "つながる";
+"addFriend.done" = "つながりました！お互いのサークルに入りました。";
+"addFriend.already" = "すでにつながっています。";
+"addFriend.self" = "これはあなた自身のコードです。";
+
+/* Notifications */
+"notification.reunion" = "あなたが見たある瞬間が、帰ってきました。";
+"myqr.rotate" = "新しいコードにする（古いコードは無効になります）";
+"addFriend.notFound" = "このコードのユーザーが見つかりません。";
+"memories.uploading" = "アップロード待ち";
+"settings.server" = "サーバー";
+"settings.server.hint" = "SEELIのAPIアドレス。空欄でデフォルトを使用。Returnで保存。";
+"error.generic" = "エラーが発生しました。もう一度お試しください。";
+"error.network" = "サーバーに接続できません。通信環境を確認してください。";
+"error.invalid_credentials" = "メールアドレスまたはパスワードが正しくありません。";
+"error.handle_taken" = "このユーザー名はすでに使われています。";
+"error.email_taken" = "このメールアドレスはすでに登録されています。";
+"error.invalid_handle" = "ユーザー名は小文字・数字・. _ - の2〜30文字です。";
+"error.invalid_email" = "メールアドレスが正しくありません。";
+"error.weak_password" = "パスワードは8文字以上にしてください。";
+"error.name_required" = "表示名を入力してください。";
+"error.not_found" = "見つかりませんでした。";
+"error.too_many_requests" = "試行回数が多すぎます。1分ほど待ってください。";
+"error.unauthorized" = "ログインの有効期限が切れました。もう一度ログインしてください。";
+"error.not_yet" = "この写真はまだ帰ってくる時ではありません。";
+"error.photo_too_large" = "写真のサイズが大きすぎます。";
+"error.account_suspended" = "このアカウントは一時的に停止されています。誤りだと思われる場合は、SEELIまでご連絡ください。";
+"auth.or" = "または";
+"auth.apple" = "Appleで続ける";
+"auth.google" = "Googleで続ける";
+"created.handle" = "ユーザー名は @%@ です。プロフィールで変更できます。";
+"error.provider_disabled" = "このログイン方法はまだ利用できません。";
+"error.invalid_token" = "アカウントを確認できませんでした。もう一度お試しください。";
+"error.provider_unreachable" = "Apple/Googleに接続できません。しばらくしてからお試しください。";
+
+/* One-time view of a friend's photo */
+"connect.once.tap" = "タップして見る";
+"connect.once.hint" = "写真は一度だけ開けます";
+"connect.once.seen" = "この瞬間はもう見ました";
+"connect.once.seen.at" = "見た日 · %@";
+"connect.once.viewer" = "一度きりです。閉じると、もう二度と開けません。";
+"connect.once.close" = "写真をしまう";
+"connect.once.confirm.title" = "見られるのは一度だけ";
+"connect.once.confirm.body" = "閉じたら、この写真はもう開けません。ゆっくり見てください。";
+"connect.once.confirm.ok" = "いま見る";
+"common.cancel.later" = "あとで";
+"error.already_viewed" = "この写真はもう見ました。ひとつの瞬間は一度だけ。";
+"connect.once.now" = "今回だけ";
+"settings.notifications.friends" = "友だちが瞬間をシェアしたとき";
+"settings.notifications.friends.hint" = "サークルの友だちが写真を投稿したら通知します。友だちの写真は一度だけ見られます。";
+
+"comments.reply" = "返信する";
+"comments.reply.placeholder" = "返事を書く…";
+"comments.reply.send" = "送る";
+"comments.reply.yours" = "あなたの返信";
+"comments.reply.edit" = "編集";
+"connect.reply.from" = "%@さんからの返信";
+"connect.once.protected" = "スクリーンショット・画面収録はできません";
+"notification.comment" = "%@さんがあなたの瞬間に視点を届けました。";
+"notification.reply" = "%@さんがあなたの視点に返信しました。";
+"notification.friend" = "%@さんとつながりました。";
+
+/* ---- Widgets ---- */
+"home.question" = "今日は、何が見えた？";
+"widget.inline" = "今日は、何が見えた？";
+"widget.reunion.title" = "ある瞬間が、帰ってきました";
+"widget.reunion.tap" = "タップして再会する";
+"widget.reunion.count" = "%d枚の瞬間が待っています";
+"widget.sleeping" = "%d枚がおやすみ中";
+"widget.sleeping.hint" = "思いがけないタイミングで、また出会えます。";
+"widget.calm" = "今は、見るものはありません。まわりを見てみよう。";
+"widget.wordsOfDay" = "その日のことば";
+"widget.words.empty" = "撮影時に残したことばが、ここに現れます。";
+"widget.signedOut" = "SEELIを開いてはじめよう。";
+"widget.today.name" = "今日";
+"widget.today.desc" = "見たものをすぐ撮って、写真が帰ってきたら知らせます。";
+"widget.words.name" = "その日のことば";
+"widget.words.desc" = "写真ではなく、あなたが残したことばをひとつ。";
+"widget.lock.desc" = "世界を見ることを思い出させ、写真が帰ってきたら知らせます。";
+
+/* 2026-11 social update */
+"common.done" = "完了";
+"audience.close.desc" = "親しい友達に選んだ人だけ";
+"audience.selected.desc" = "この瞬間を届ける人を選ぶ";
+"audience.close.pick" = "親しい友達を選ぶ";
+"audience.close.manage" = "親しい友達を編集";
+"audience.close.none" = "まだ親しい友達がいません";
+"audience.close.count" = "親しい友達 %d人";
+"audience.selected.count" = "%d人を選択中";
+"picker.search" = "友達を検索";
+"picker.clear" = "選択を解除";
+"close.title" = "親しい友達";
+"close.hint" = "「親しい友達」に共有した投稿は、星をつけた人だけが見られます。相手に通知されることはありません。";
+"close.add" = "親しい友達にする";
+"close.remove" = "親しい友達から外す";
+"close.toggle" = "親しい友達";
+"close.toggle.hint" = "親しい友達向けの瞬間が届きます。";
+"friends.close.hint" = "星をタップすると親しい友達になります。";
+"requests.title" = "つながりリクエスト";
+"requests.subtitle" = "つながりたい人を確認します。";
+"requests.banner.title" = "つながりリクエストが届いています";
+"requests.incoming" = "届いたリクエスト";
+"requests.incoming.empty" = "保留中のリクエストはありません。";
+"requests.accept" = "承認する";
+"requests.decline" = "断る";
+"requests.sent" = "送ったリクエスト";
+"requests.waiting" = "承認待ち";
+"requests.cancel" = "取り消す";
+"requests.incoming.count" = "%d件のリクエストが届いています";
+"requests.sent.count" = "%d件のリクエストを送信済み";
+"addFriend.request" = "つながりリクエストを送る";
+"addFriend.requested" = "リクエストを送りました。%@さんが承認すると、つながります。";
+"addFriend.requestedMe" = "%@さんからつながりリクエストが届いています。";
+"connect.section.new" = "新しい瞬間";
+"connect.section.new.empty" = "新しい瞬間はすべて見ました。";
+"connect.section.active" = "やりとり中";
+"connect.older.show" = "以前の投稿（%d）";
+"connect.older.hide" = "以前の投稿を隠す";
+"connect.activity" = "アクティビティ";
+"connect.activity.all" = "すべて見る";
+"connect.activity.less" = "閉じる";
+"connect.comments.open" = "コメント（%d）";
+"activity.comment" = "%@さんがあなたの瞬間にコメントしました";
+"activity.comment.pending" = "%@さんがサークルへの公開を希望しています — 承認待ち";
+"activity.reply" = "%@さんがあなたのコメントに返信しました";
+"activity.request" = "%@さんからつながりリクエストが届きました";
+"activity.friend" = "%@さんとつながりました";
+"home.connect.badge" = "新着 %d件";
+"memories.pending" = "承認待ち %d";
+"thread.empty" = "まだコメントはありません。最初の気持ちを届けてみましょう。";
+"thread.owner.hint" = "「サークルに公開」のコメントは、あなたが承認すると皆に表示されます。";
+"thread.friend.hint" = "コメントは基本的に%1$@さんだけが見られます。サークルに公開するには%1$@さんの承認が必要です。";
+"thread.you" = "あなた";
+"thread.edited" = "編集済み";
+"thread.approve" = "サークルに公開";
+"thread.keepPrivate" = "自分だけに表示";
+"thread.pending" = "承認待ち";
+"thread.private" = "%@さんだけ";
+"thread.private.owner" = "非公開";
+"thread.private.reply" = "個別の返信";
+"thread.public" = "サークルに公開";
+"thread.editing" = "コメントを編集中";
+"thread.replyingTo" = "%@さんに返信";
+"thread.only" = "%@さんだけ";
+"thread.circle" = "サークル";
+"thread.circle.hint" = "%@さんが承認すると皆に表示されます。";
+"thread.delete.confirm" = "このコメントと返信を削除しますか？";
+"signup.terms" = "登録すると、SEELIの[利用規約](https://seeli.cam/terms?lang=ja)と[プライバシーポリシー](https://seeli.cam/privacy?lang=ja)に同意したことになります。";
+"signup.check.name" = "表示名を入力してください。";
+"signup.check.handle" = "ユーザー名は2〜30文字の半角英小文字・数字・ピリオド・アンダースコア・ハイフンで入力してください。";
+"signup.check.email" = "メールアドレスの形式が正しくありません。";
+"signup.check.password" = "パスワードは8文字以上にしてください。";
+"settings.legal" = "規約とポリシー";
+"settings.terms" = "利用規約";
+"settings.privacyPolicy" = "プライバシーポリシー";
+"whatsnew.title" = "新機能";
+"whatsnew.subtitle" = "SEELI 1.4 — みなさんの声から生まれた変更です。";
+"whatsnew.comments.title" = "コメントが会話に";
+"whatsnew.comments.body" = "何度でもコメントでき、返信し合えます。基本は投稿者だけに表示。サークルに公開するには投稿者の承認が必要です。";
+"whatsnew.audience.title" = "親しい友達と、選んだ人";
+"whatsnew.audience.body" = "星をつけた親しい友達だけ、または一人ずつ選んだ人に瞬間を届けられます。";
+"whatsnew.requests.title" = "つながりリクエスト";
+"whatsnew.requests.body" = "QRコードを読み取るとリクエストが届き、相手が承認するとつながります。";
+"whatsnew.connect.title" = "すっきりしたLet's connect";
+"whatsnew.connect.body" = "新しい投稿とアクティビティが上に、以前の投稿はまとめて表示。ホームの赤い数字で新着がわかります。";
+"whatsnew.once.title" = "本当に見たときだけ「見た」に";
+"whatsnew.once.body" = "友達の写真はLet's connectにそのまま表示されます。画面に映ったときだけ「見た」になり、素通りした写真やまだスクロールしていない写真は数えません。";
+"whatsnew.dark.title" = "ダークモード";
+"whatsnew.dark.body" = "端末のライト／ダークに合わせて表示します。設定から変更できます。";
+"whatsnew.gestures.title" = "スワイプで戻る、引っ張って更新";
+"whatsnew.gestures.body" = "画面の左端からスワイプで戻れます。My Memoriesは下に引っ張って更新できます。";
+"whatsnew.done" = "はじめる";
+"settings.appearance" = "表示";
+"settings.appearance.system" = "端末に合わせる";
+"settings.appearance.light" = "ライト";
+"settings.appearance.dark" = "ダーク";
+"settings.appearance.dynamic" = "Material You カラー";
+"settings.appearance.dynamic.hint" = "壁紙に合わせてアクセントカラーを変えます。";
+"error.google_unavailable" = "この端末ではGoogleでログインできませんでした。Googleアカウントが追加されているか確認するか、時間をおいて再度お試しください。メールでもログインできます。";
+
+/* 2026-11-30: share tags, Live Photo, future note, posting limit, mute */
+"share.tag.circle" = "サークル全員にシェア";
+"share.tag.close" = "親しい友達だけ";
+"share.tag.selected" = "選んだ人だけ";
+"share.mine.onlyMe" = "自分だけ";
+"share.mine.circle" = "サークル";
+"share.mine.close" = "親しい友達";
+"share.mine.selected" = "選んだ人";
+"live.hint" = "長押しでLive Photoを再生";
+"live.hold" = "長押しでLIVE";
+"live.on" = "Live Photoをオン";
+"live.off" = "Live Photoをオフ";
+"future.title" = "未来の自分へ";
+"future.hint" = "この写真が戻ってきたときの自分へのひとこと。読めるのはあなただけです。";
+"future.placeholder" = "未来の私へ…";
+"future.onlyYou" = "このメッセージはあなたにしか見えません。";
+"reunion.edit" = "編集";
+"reunion.myNote" = "再会したときのメモ";
+"limit.left.shared" = "今日のシェア：残り%d/%d";
+"limit.left.private" = "今日の自分だけの記録：残り%d/%d";
+"limit.title" = "今日の上限に達しました";
+"limit.body.shared" = "SEELIでは1日%d件までのシェアを試しています。続きはまた明日。無制限に投稿したい場合はKo-fiで応援できます。";
+"limit.body.private" = "SEELIでは1日%d件までの自分だけの記録を試しています。続きはまた明日。無制限に投稿したい場合はKo-fiで応援できます。";
+"limit.donate" = "Ko-fiで応援する";
+"mute.toggle" = "瞬間の通知をオフ";
+"mute.toggle.hint" = "この人が新しい瞬間をシェアしても通知しません。Let's connectには表示されます。";
+"error.daily_limit" = "今日の投稿上限に達しました。写真は明日投稿されます。";
+"error.live_too_large" = "Live Photoの動画が大きすぎます。";
+
+/* What's new 1.4 */
+"whatsnew.live.title" = "Live Photo";
+"whatsnew.live.body" = "カメラでLive Photoが撮れます（右上のボタン）。写真を長押しすると動く瞬間が見られます。";
+"whatsnew.future.title" = "未来の自分へ";
+"whatsnew.future.body" = "ひとことの下の「…」から、自分へのメッセージを書けます。写真が戻ってきたときに読めて、見られるのはあなただけです。";
+"whatsnew.tags.title" = "誰に見えるかがわかる";
+"whatsnew.tags.body" = "それぞれの瞬間に、サークル・親しい友達・選んだ人のどれにシェアされたかが表示されます。";
+"whatsnew.mute.title" = "友達ごとに通知をオフ";
+"whatsnew.mute.body" = "友達のページから、その人の新しい瞬間の通知をオフにできます。";
+"whatsnew.notify.title" = "通知から正しい場所へ";
+"whatsnew.notify.body" = "コメントの通知をタップするとその投稿がすぐ開き、新しいコメントもアプリを開き直さずに表示されます。";
+"whatsnew.limit.title" = "お試し：1日に数件まで";
+"whatsnew.limit.body" = "1日にシェアは5件、自分だけの記録は10件まで投稿できます。1週間後にご意見をうかがいます。";
+"whatsnew.liveview.title" = "iPhoneのLive Photo";
+"whatsnew.liveview.body" = "iPhoneの友達が撮ったLive PhotoにはLIVEの印がつきます。長押しで動きが見られます。";
+
+/* App lock */
+"lock.title" = "アプリロック";
+"lock.subtitle" = "撮ってから、見る";
+"lock.settings.row" = "Instagram・Facebookをロック";
+"lock.settings.hint" = "もう一度開くには、SEELIで新しい写真を撮ります。";
+"lock.on" = "オン";
+"lock.off" = "オフ";
+"lock.intro.title" = "まずは目の前の世界を";
+"lock.intro.body" = "選んだアプリをSEELIがロックします。使いたいときは、目の前のものを新しく1枚撮りましょう。しばらく開いたあと、自動でまたロックされます。";
+"lock.apps" = "ロックするアプリ";
+"lock.apps.pick" = "アプリを選ぶ";
+"lock.apps.count" = "%d件を選択中";
+"lock.apps.hint" = "おすすめ：Instagram、Facebook、TikTok、Threads。";
+"lock.duration" = "1枚で使える時間";
+"lock.minutes" = "%d分";
+"lock.duration.hint" = "時間が来ると、自動でまたロックされます。";
+"lock.toggle" = "アプリロックをオン";
+"lock.status.open" = "%@まで使えます";
+"lock.status.locked" = "ロック中。新しい写真を撮ると開きます。";
+"lock.takePhoto" = "撮ってロック解除";
+"lock.auth.title" = "スクリーンタイムが許可されていません";
+"lock.auth.body" = "アプリをロックするにはスクリーンタイムへのアクセスが必要です。次にアプリを選ぶときに許可できます。";
+"lock.unlocked" = "%@までロック解除";
+"lock.thisApp" = "このアプリ";
+"lock.shield.title" = "SEELIでロック中";
+"lock.shield.body" = "SEELIで新しい写真を撮ると、%@を%d分間使えます。";
+"lock.later" = "あとで";
+"lock.service.off" = "SEELIのユーザー補助がオフです。タップしてオンに。";
+"lock.disclosure.title" = "SEELIにアプリのロックを許可";
+"lock.disclosure.body" = "SEELIはAndroidのユーザー補助サービスを、どのアプリが開かれたかを知るためだけに使い、選んだアプリをロック画面で覆います。画面の内容を読んだり、入力を記録したり、この情報を外部に送信したりすることはありません。\n\n次の画面でSEELIを選んでオンにしてください。";
+"lock.disclosure.agree" = "同意して設定を開く";

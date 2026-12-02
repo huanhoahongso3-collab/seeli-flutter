@@ -4,4 +4,7 @@
     <string name="widget_words_desc">A note you once left behind — not the photo, just the words.</string>
     <string name="widget_today_name">Today</string>
     <string name="widget_words_name">Words of that day</string>
+    <string name="app_lock_service_label">SEELI app lock</string>
+    <string name="app_lock_service_summary">Locks Instagram, Facebook… until you take a new photo on SEELI.</string>
+    <string name="app_lock_service_description">SEELI only uses this to know which app was just opened (its package name), then covers the apps you picked with a lock screen. SEELI does not read screen content, does not record typing, and sends none of this anywhere.</string>
 </resources>

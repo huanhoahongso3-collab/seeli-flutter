@@ -4,4 +4,7 @@
     <string name="widget_words_desc">写真ではなく、あなたが残したことばをひとつ。</string>
     <string name="widget_today_name">今日</string>
     <string name="widget_words_name">その日のことば</string>
+    <string name="app_lock_service_label">SEELIアプリロック</string>
+    <string name="app_lock_service_summary">SEELIで新しい写真を撮るまで、Instagram・Facebookなどをロックします。</string>
+    <string name="app_lock_service_description">SEELIはどのアプリが開かれたか（パッケージ名）を知るためだけにこの権限を使い、選んだアプリをロック画面で覆います。画面の内容の読み取り、入力の記録、外部への送信は行いません。</string>
 </resources>

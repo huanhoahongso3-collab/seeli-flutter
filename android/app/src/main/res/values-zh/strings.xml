@@ -4,4 +4,7 @@
     <string name="widget_words_desc">你曾留下的只言片语——不是照片，而是文字。</string>
     <string name="widget_today_name">今日</string>
     <string name="widget_words_name">那一天的寄语</string>
+    <string name="app_lock_service_label">SEELI 应用锁</string>
+    <string name="app_lock_service_summary">在你用 SEELI 拍一张新照片之前，锁定 Instagram、Facebook 等应用。</string>
+    <string name="app_lock_service_description">SEELI 仅用此权限得知刚打开的是哪个应用（包名），然后用锁定画面遮住你选择的应用。SEELI 不读取屏幕内容、不记录输入，也不会发送这些信息。</string>
 </resources>
