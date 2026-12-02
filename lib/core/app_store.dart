@@ -23,6 +23,7 @@ class AppStore extends ChangeNotifier {
   // Navigation & Auth state
   final List<SeeliRoute> path = [];
   bool isLoggedIn = false;
+  bool initialized = false;
   bool welcomePending = false;
   bool isRefreshing = false;
 
@@ -121,39 +122,54 @@ class AppStore extends ChangeNotifier {
   }
 
   Future<void> init() async {
-    await L10n.shared.init();
-    await api.init();
-    api.onUnauthorized = clearSession;
+    try {
+      await L10n.shared.init();
+      await api.init();
+      api.onUnauthorized = clearSession;
 
-    _docsDir = await getApplicationDocumentsDirectory();
-    _outboxDir = Directory('${_docsDir!.path}/outbox');
-    if (!await _outboxDir!.exists()) {
-      await _outboxDir!.create(recursive: true);
-    }
+      try {
+        _docsDir = await getApplicationDocumentsDirectory();
+        _outboxDir = Directory('${_docsDir!.path}/outbox');
+        if (!await _outboxDir!.exists()) {
+          await _outboxDir!.create(recursive: true);
+        }
+      } catch (_) {}
 
-    await _loadPrefs();
-    await _loadCache();
-    isLoggedIn = api.isLoggedIn;
+      try {
+        await _loadPrefs();
+      } catch (_) {}
+      try {
+        await _loadCache();
+      } catch (_) {}
+      isLoggedIn = api.isLoggedIn;
 
-    await NotificationService.init(onSelectNotification: (payload) {
-      if (payload != null) handleDeepLink(payload);
-    });
-    await _initPushGracefully();
+      try {
+        await NotificationService.init(onSelectNotification: (payload) {
+          if (payload != null) handleDeepLink(payload);
+        });
+      } catch (_) {}
 
-    _connSub = Connectivity().onConnectivityChanged.listen((results) {
-      if (results.any((r) => r != ConnectivityResult.none)) {
-        flushOutbox();
+      unawaited(_initPushGracefully());
+
+      try {
+        _connSub = Connectivity().onConnectivityChanged.listen((results) {
+          if (results.any((r) => r != ConnectivityResult.none)) {
+            flushOutbox();
+          }
+        });
+      } catch (_) {}
+
+      if (isLoggedIn) {
+        unawaited(refresh());
+        unawaited(checkHealth());
+        unawaited(loadSurvey());
+      } else {
+        unawaited(checkHealth());
       }
-    });
-
-    if (isLoggedIn) {
-      unawaited(refresh());
-      unawaited(checkHealth());
-      unawaited(loadSurvey());
-    } else {
-      unawaited(checkHealth());
+    } finally {
+      initialized = true;
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   Future<void> _initPushGracefully() async {

@@ -7,6 +7,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'core/app_store.dart';
 import 'core/l10n.dart';
 import 'core/models.dart';
+import 'ui/components.dart';
 import 'ui/screens/auth_screens.dart';
 import 'ui/screens/camera_screen.dart';
 import 'ui/screens/comment_thread_sheet.dart';
@@ -21,11 +22,17 @@ import 'ui/screens/survey_sheet.dart';
 import 'ui/screens/whats_new_sheet.dart';
 import 'ui/theme.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting();
-  await AppStore.shared.init();
   runApp(const SeeliApp());
+  unawaited(_bootstrap());
+}
+
+Future<void> _bootstrap() async {
+  try {
+    await initializeDateFormatting();
+  } catch (_) {}
+  await AppStore.shared.init();
 }
 
 class SeeliApp extends StatefulWidget {
@@ -182,6 +189,13 @@ class _RootViewState extends State<_RootView> {
   @override
   Widget build(BuildContext context) {
     final store = AppStore.shared;
+    if (!store.initialized) {
+      final c = SeeliColors.of(context);
+      return Scaffold(
+        backgroundColor: c.bg,
+        body: const Center(child: EyeLogo(size: 44)),
+      );
+    }
     if (!store.isLoggedIn) {
       if (_showSignUp) {
         return SignUpScreen(onBack: () => setState(() => _showSignUp = false));
