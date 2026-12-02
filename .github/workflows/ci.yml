@@ -42,9 +42,13 @@ jobs:
           flutter create --platforms=android --org com.tunnaduong --project-name seeli .
           rm -rf android/app/src/main/kotlin/*
           cp -r /tmp/android_overlay/* android/app/src/main/
-          # Ensure minSdk >= 26 for CameraX / adaptive icons
+          # Ensure minSdk >= 26 and enable coreLibraryDesugaring for flutter_local_notifications
           sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 26/g' android/app/build.gradle.kts || true
           sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 26/g' android/app/build.gradle || true
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/compileOptions {/compileOptions {\n        isCoreLibraryDesugaringEnabled = true/' android/app/build.gradle.kts
+            printf '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")\n}\n' >> android/app/build.gradle.kts
+          fi
       - run: flutter pub get
       - run: flutter build apk --debug
       - name: Stage APK
