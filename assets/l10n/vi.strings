@@ -147,14 +147,14 @@
 "friend.safety" = "Quản lý mối quan hệ và an toàn";
 "friend.report" = "Báo cáo vấn đề";
 "friend.report.sub" = "Thông báo tài khoản này cho đội ngũ vận hành";
-"friend.report.confirm" = "Báo cáo tài khoản này?";
+"friend.report.confirm" = "Báo cáo tài khoản của %@?";
 "friend.reported" = "Cảm ơn bạn. Báo cáo đã được ghi nhận.";
 "friend.block" = "Chặn";
 "friend.block.sub" = "Dừng mọi tương tác với người này";
-"friend.block.confirm" = "Chặn người này? Họ sẽ bị xoá khỏi vòng tròn của bạn.";
+"friend.block.confirm" = "Chặn %@? Họ sẽ bị xoá khỏi vòng tròn của bạn.";
 "friend.remove" = "Xoá bạn";
 "friend.remove.sub" = "Huỷ kết nối với người này";
-"friend.remove.confirm" = "Huỷ kết nối với người này?";
+"friend.remove.confirm" = "Huỷ kết nối với %@?";
 "friend.footer" = "Bạn luôn có thể xem lại các mối kết nối của mình.";
 "friend.gone" = "Không tìm thấy nội dung này.";
 

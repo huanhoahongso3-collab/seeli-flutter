@@ -71,24 +71,21 @@ class L10n extends ChangeNotifier {
   }
 
   static String _format(String template, List<Object> args) {
-    var result = template;
-    // Positional placeholders: %1$@, %1$s, %1$d
-    for (var i = 0; i < args.length; i++) {
-      final n = i + 1;
-      result = result
-          .replaceAll('%$n\$@', args[i].toString())
-          .replaceAll('%$n\$s', args[i].toString())
-          .replaceAll('%$n\$d', args[i].toString());
-    }
-    // Sequential placeholders: %@, %s, %d
-    var idx = 0;
-    result = result.replaceAllMapped(RegExp(r'%[@sd]'), (m) {
-      if (idx < args.length) {
-        return args[idx++].toString();
+    var seqIdx = 0;
+    return template.replaceAllMapped(RegExp(r'%(?:(\d+)\$)?([@sd])'), (m) {
+      final pos = m.group(1);
+      if (pos != null) {
+        final idx = int.parse(pos) - 1;
+        if (idx >= 0 && idx < args.length) {
+          return args[idx].toString();
+        }
+        return m.group(0)!;
+      }
+      if (seqIdx < args.length) {
+        return args[seqIdx++].toString();
       }
       return m.group(0)!;
     });
-    return result;
   }
 
   /// Parses an Apple `.strings` file (`"key" = "value";`).

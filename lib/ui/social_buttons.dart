@@ -91,13 +91,19 @@ class SocialAuthHelper {
   static Future<AuthResponse?> signInWithApple() async {
     final rawNonce = _randomNonce();
     final nonce = _sha256(rawNonce);
-    final cred = await SignInWithApple.getAppleIDCredential(
-      scopes: [
-        AppleIDAuthorizationScopes.email,
-        AppleIDAuthorizationScopes.fullName,
-      ],
-      nonce: nonce,
-    );
+    final AuthorizationCredentialAppleID cred;
+    try {
+      cred = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+        nonce: nonce,
+      );
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return null;
+      rethrow;
+    }
     final idToken = cred.identityToken;
     if (idToken == null) {
       throw const ApiException(400, 'Apple sign-in missing identity token');
@@ -114,6 +120,18 @@ class SocialAuthHelper {
       name: fullName.isEmpty ? null : fullName,
       authorizationCode: cred.authorizationCode,
     );
+  }
+
+  static Future<String?> getAppleReauthCode() async {
+    try {
+      final cred = await SignInWithApple.getAppleIDCredential(
+        scopes: [AppleIDAuthorizationScopes.email],
+      );
+      return cred.authorizationCode;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) return null;
+      rethrow;
+    }
   }
 }
 

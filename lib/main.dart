@@ -142,9 +142,12 @@ class _RootViewState extends State<_RootView> {
   }
 
   void _checkOverlays() {
-    if (!mounted || _sheetOpen) return;
+    if (!mounted) return;
     final store = AppStore.shared;
-    if (!store.isLoggedIn || store.welcomePending) return;
+    if (store.isLoggedIn && _showSignUp) {
+      setState(() => _showSignUp = false);
+    }
+    if (_sheetOpen || !store.isLoggedIn || store.welcomePending) return;
 
     if (store.pendingInvite != null) {
       final inv = store.pendingInvite!;
@@ -161,23 +164,35 @@ class _RootViewState extends State<_RootView> {
     }
 
     if (store.dueSurvey != null) {
-      _openSheet(SurveySheet(survey: store.dueSurvey!));
+      final survey = store.dueSurvey!;
+      store.dueSurvey = null;
+      _openSheet(SurveySheet(survey: survey));
       return;
     }
 
     if (store.whatsNewSeen != WhatsNewSheet.currentVersion) {
-      _openSheet(const WhatsNewSheet());
+      _openSheet(
+        const WhatsNewSheet(),
+        onClosed: () => store.markWhatsNewSeen(WhatsNewSheet.currentVersion),
+      );
     }
   }
 
-  Future<void> _openSheet(Widget sheet) async {
+  Future<void> _openSheet(Widget sheet, {VoidCallback? onClosed}) async {
     _sheetOpen = true;
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => sheet,
-    );
-    _sheetOpen = false;
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (_) => sheet,
+      );
+    } finally {
+      _sheetOpen = false;
+      onClosed?.call();
+    }
+    if (mounted) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _checkOverlays());
+    }
   }
 
   @override
@@ -227,7 +242,7 @@ class _RootViewState extends State<_RootView> {
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 220),
             child: KeyedSubtree(
-              key: ValueKey(store.path.length),
+              key: ValueKey(store.path.map((r) => r.routeKey).join('/')),
               child: _buildRoute(store.path.isEmpty ? null : store.path.last),
             ),
           ),

@@ -72,11 +72,18 @@ class _CommentThreadSheetState extends State<CommentThreadSheet> {
           parentId: _replyingTo?.id,
         );
       }
+      if (!mounted) return;
       _inputCtrl.clear();
       _replyingTo = null;
       _editing = null;
       await _load();
       await AppStore.shared.refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
     } finally {
       if (mounted) setState(() => _sending = false);
     }
@@ -90,7 +97,14 @@ class _CommentThreadSheetState extends State<CommentThreadSheet> {
         approve: approve,
       );
       await _load();
-    } catch (_) {}
+      await AppStore.shared.refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    }
   }
 
   Future<void> _delete(ThreadComment comment) async {
@@ -112,11 +126,28 @@ class _CommentThreadSheetState extends State<CommentThreadSheet> {
       ),
     );
     if (ok == true) {
-      await ApiClient.shared.deleteComment(
-        momentId: widget.momentId,
-        commentId: comment.id,
-      );
-      await _load();
+      try {
+        await ApiClient.shared.deleteComment(
+          momentId: widget.momentId,
+          commentId: comment.id,
+        );
+        if (!mounted) return;
+        if (_editing?.id == comment.id) {
+          _editing = null;
+          _inputCtrl.clear();
+        }
+        if (_replyingTo?.id == comment.id) {
+          _replyingTo = null;
+        }
+        await _load();
+        await AppStore.shared.refresh();
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString())),
+          );
+        }
+      }
     }
   }
 

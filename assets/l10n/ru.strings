@@ -147,14 +147,14 @@
 "friend.safety" = "Отношения и безопасность";
 "friend.report" = "Сообщить о проблеме";
 "friend.report.sub" = "Уведомить команду SEELI об этом аккаунте";
-"friend.report.confirm" = "Пожаловаться на этот аккаунт?";
+"friend.report.confirm" = "Пожаловаться на аккаунт %@?";
 "friend.reported" = "Спасибо. Жалоба отправлена.";
 "friend.block" = "Заблокировать";
 "friend.block.sub" = "Прекратить любое взаимодействие";
-"friend.block.confirm" = "Заблокировать этого человека? Он будет удалён из вашего круга.";
+"friend.block.confirm" = "Заблокировать %@? Он будет удалён из вашего круга.";
 "friend.remove" = "Удалить из друзей";
 "friend.remove.sub" = "Разорвать связь";
-"friend.remove.confirm" = "Удалить этого человека из друзей?";
+"friend.remove.confirm" = "Удалить %@ из друзей?";
 "friend.footer" = "Вы всегда можете пересмотреть свои контакты.";
 "friend.gone" = "Контент не найден.";
 
@@ -406,6 +406,8 @@
 "error.live_too_large" = "Видео Live Photo слишком большое.";
 
 /* What's new 1.4 */
+"whatsnew.live.title" = "Live Photo";
+"whatsnew.live.body" = "Снимайте Live Photo в камере (кнопка в правом верхнем углу). Удерживайте фото, чтобы увидеть движение.";
 "whatsnew.future.title" = "Себе в будущее";
 "whatsnew.future.body" = "Нажмите «…» под заметкой, чтобы написать мысль для себя. Вы прочитаете её, когда фото вернётся, и видите её только вы.";
 "whatsnew.tags.title" = "Видно, кому показано";

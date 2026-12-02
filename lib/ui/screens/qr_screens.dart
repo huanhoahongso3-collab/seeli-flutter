@@ -23,8 +23,13 @@ class _MyQRScreenState extends State<MyQRScreen> {
     setState(() => _rotating = true);
     try {
       final updated = await ApiClient.shared.rotateInvite();
-      AppStore.shared.account = updated;
-      if (mounted) setState(() {});
+      AppStore.shared.updateAccount(updated);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
     } finally {
       if (mounted) setState(() => _rotating = false);
     }
@@ -32,12 +37,15 @@ class _MyQRScreenState extends State<MyQRScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final acc = AppStore.shared.account;
-    final c = SeeliColors.of(context);
-    final code = acc?.inviteCode ?? '';
-    final invite = FriendInvite(code: code, name: acc?.name ?? '');
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final acc = AppStore.shared.account;
+        final c = SeeliColors.of(context);
+        final code = acc?.inviteCode ?? '';
+        final invite = FriendInvite(code: code, name: acc?.name ?? '');
 
-    return SeeliScreen(
+        return SeeliScreen(
       title: l10n('qr.my_title'),
       onBack: () => AppStore.shared.pop(),
       child: Center(
@@ -91,6 +99,8 @@ class _MyQRScreenState extends State<MyQRScreen> {
         ),
       ),
     );
+      },
+    );
   }
 }
 
@@ -104,16 +114,18 @@ class QRScanScreen extends StatefulWidget {
 class _QRScanScreenState extends State<QRScanScreen> {
   final _codeCtrl = TextEditingController();
   bool _handled = false;
+  String? _manualError;
 
-  void _handleCode(String raw) {
-    if (_handled) return;
+  bool _handleCode(String raw) {
+    if (_handled) return true;
     final invite = FriendInvite.parse(raw);
-    if (invite == null) return;
+    if (invite == null) return false;
     _handled = true;
     HapticFeedback.mediumImpact();
     AppStore.shared.pop();
     AppStore.shared.pendingInvite = invite;
     AppStore.shared.refreshClock();
+    return true;
   }
 
   @override
@@ -138,8 +150,7 @@ class _QRScanScreenState extends State<QRScanScreen> {
                 onDetect: (capture) {
                   for (final barcode in capture.barcodes) {
                     final val = barcode.rawValue;
-                    if (val != null) {
-                      _handleCode(val);
+                    if (val != null && _handleCode(val)) {
                       break;
                     }
                   }
@@ -155,6 +166,11 @@ class _QRScanScreenState extends State<QRScanScreen> {
                   controller: _codeCtrl,
                   textCapitalization: TextCapitalization.characters,
                   maxLength: 8,
+                  onChanged: (_) {
+                    if (_manualError != null) {
+                      setState(() => _manualError = null);
+                    }
+                  },
                   decoration: InputDecoration(
                     hintText: l10n('qr.manual_hint'),
                     counterText: '',
@@ -168,7 +184,11 @@ class _QRScanScreenState extends State<QRScanScreen> {
               ),
               const SizedBox(width: 10),
               ElevatedButton(
-                onPressed: () => _handleCode(_codeCtrl.text),
+                onPressed: () {
+                  if (!_handleCode(_codeCtrl.text)) {
+                    setState(() => _manualError = l10n('qr.invalid'));
+                  }
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: c.green,
                   foregroundColor: Colors.white,
@@ -178,6 +198,7 @@ class _QRScanScreenState extends State<QRScanScreen> {
               ),
             ],
           ),
+          ErrorText(_manualError),
           const SizedBox(height: 12),
         ],
       ),
@@ -269,12 +290,26 @@ class _AddFriendSheetState extends State<AddFriendSheet> {
                       '@${_preview!.user.handle}',
                       style: TextStyle(fontSize: 13, color: c.muted),
                     ),
-                    const SizedBox(height: 20),
-                    PrimaryButton(
-                      label: l10n('qr.add_friend'),
-                      loading: _sending,
-                      onPressed: _add,
-                    ),
+                    const SizedBox(height: 16),
+                    ErrorText(_error),
+                    if (_error != null) const SizedBox(height: 8),
+                    if (_preview!.status == 'self')
+                      Text(l10n('qr.my_title'),
+                          style: TextStyle(fontSize: 13, color: c.muted))
+                    else if (_preview!.status == 'friend')
+                      Text(l10n('profile.friends'),
+                          style: TextStyle(fontSize: 13, color: c.green))
+                    else if (_preview!.status == 'outgoing')
+                      Text(l10n('requests.outgoing'),
+                          style: TextStyle(fontSize: 13, color: c.muted))
+                    else
+                      PrimaryButton(
+                        label: _preview!.status == 'incoming'
+                            ? l10n('requests.accept')
+                            : l10n('qr.add_friend'),
+                        loading: _sending,
+                        onPressed: _add,
+                      ),
                   ] else
                     ErrorText(_error ?? l10n('qr.invalid')),
                   const SizedBox(height: 10),

@@ -26,11 +26,25 @@ class _ReunionScreenState extends State<ReunionScreen> {
   double _revealProgress = 1.0;
   final _reflectionCtrl = TextEditingController();
   bool _savingReflection = false;
+  bool _deleting = false;
 
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant ReunionScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.momentId != widget.momentId) {
+      _moment = null;
+      _loading = true;
+      _firstReveal = false;
+      _revealProgress = 1.0;
+      _reflectionCtrl.clear();
+      _load();
+    }
   }
 
   Future<void> _load() async {
@@ -46,13 +60,7 @@ class _ReunionScreenState extends State<ReunionScreen> {
 
     try {
       final reunited = await ApiClient.shared.reuniteMoment(widget.momentId);
-      final idx =
-          AppStore.shared.moments.indexWhere((m) => m.id == reunited.id);
-      if (idx != -1) {
-        AppStore.shared.moments[idx] = reunited;
-      } else {
-        AppStore.shared.moments.insert(0, reunited);
-      }
+      AppStore.shared.upsertMoment(reunited);
       _moment = reunited;
       _reflectionCtrl.text = reunited.reflection ?? '';
       _firstReveal = true;
@@ -74,16 +82,21 @@ class _ReunionScreenState extends State<ReunionScreen> {
         _moment!.id,
         _reflectionCtrl.text.trim(),
       );
-      final idx = AppStore.shared.moments.indexWhere((m) => m.id == updated.id);
-      if (idx != -1) AppStore.shared.moments[idx] = updated;
+      AppStore.shared.upsertMoment(updated);
       if (mounted) setState(() => _moment = updated);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
     } finally {
       if (mounted) setState(() => _savingReflection = false);
     }
   }
 
   Future<void> _delete() async {
-    if (_moment == null) return;
+    if (_moment == null || _deleting) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -102,9 +115,21 @@ class _ReunionScreenState extends State<ReunionScreen> {
       ),
     );
     if (ok == true) {
-      await ApiClient.shared.deleteMoment(_moment!.id);
-      AppStore.shared.moments.removeWhere((m) => m.id == _moment!.id);
-      if (mounted) AppStore.shared.pop();
+      setState(() => _deleting = true);
+      try {
+        final id = _moment!.id;
+        await ApiClient.shared.deleteMoment(id);
+        AppStore.shared.removeMoment(id);
+        if (mounted) AppStore.shared.pop();
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString())),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _deleting = false);
+      }
     }
   }
 
@@ -122,7 +147,7 @@ class _ReunionScreenState extends State<ReunionScreen> {
       onBack: () => AppStore.shared.pop(),
       trailing: _moment != null
           ? IconButton(
-              onPressed: _delete,
+              onPressed: _deleting ? null : _delete,
               icon: Icon(Icons.delete_outline, color: c.muted),
             )
           : null,
@@ -176,6 +201,10 @@ class _ReunionScreenState extends State<ReunionScreen> {
                             _moment!.photoUrl!,
                             width: double.infinity,
                             fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Landscape(
+                              scene: _moment!.id.hashCode,
+                              height: 240,
+                            ),
                           ),
                         ),
                       ),

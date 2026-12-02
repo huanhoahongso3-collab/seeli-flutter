@@ -9,6 +9,7 @@ import android.net.Uri
 import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetPlugin
 import org.json.JSONObject
+import java.time.Instant
 
 class TodayWidgetReceiver : AppWidgetProvider() {
     override fun onUpdate(
@@ -26,8 +27,23 @@ class TodayWidgetReceiver : AppWidgetProvider() {
             try {
                 val json = JSONObject(raw)
                 val loggedIn = json.optBoolean("loggedIn", false)
-                val due = json.optInt("dueCount", 0)
-                val sleeping = json.optInt("sleepingCount", 0)
+                var due = json.optInt("dueCount", 0)
+                var sleeping = json.optInt("sleepingCount", 0)
+                val reveals = json.optJSONArray("pendingReveals")
+                if (reveals != null) {
+                    val now = Instant.now()
+                    due = 0
+                    sleeping = 0
+                    for (i in 0 until reveals.length()) {
+                        val ts = reveals.optString(i, "")
+                        if (ts.isNotEmpty()) {
+                            try {
+                                val revealAt = Instant.parse(ts)
+                                if (!revealAt.isAfter(now)) due++ else sleeping++
+                            } catch (_: Exception) {}
+                        }
+                    }
+                }
                 if (loggedIn) {
                     if (due > 0) {
                         title = "Reunion ($due)"

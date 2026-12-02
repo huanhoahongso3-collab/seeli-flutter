@@ -35,21 +35,18 @@ import UIKit
 
   private func setSecureScreen(_ enabled: Bool) {
     guard let window = self.window else { return }
-    if enabled {
-      if secureField == nil {
-        let field = UITextField()
-        field.isSecureTextEntry = true
-        window.addSubview(field)
-        field.centerYAnchor.constraint(equalTo: window.centerYAnchor).isActive = true
-        field.centerXAnchor.constraint(equalTo: window.centerXAnchor).isActive = true
-        window.layer.superlayer?.addSublayer(field.layer)
-        field.layer.sublayers?.last?.addSublayer(window.layer)
-        secureField = field
-      }
-    } else {
-      secureField?.isSecureTextEntry = false
-      secureField?.removeFromSuperview()
-      secureField = nil
+    if secureField == nil && enabled {
+      let field = UITextField()
+      field.translatesAutoresizingMaskIntoConstraints = false
+      field.isUserInteractionEnabled = false
+      field.isSecureTextEntry = true
+      window.addSubview(field)
+      field.centerYAnchor.constraint(equalTo: window.centerYAnchor).isActive = true
+      field.centerXAnchor.constraint(equalTo: window.centerXAnchor).isActive = true
+      window.layer.superlayer?.addSublayer(field.layer)
+      field.layer.sublayers?.first?.addSublayer(window.layer)
+      secureField = field
     }
+    secureField?.isSecureTextEntry = enabled
   }
 }

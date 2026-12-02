@@ -147,14 +147,14 @@
 "friend.safety" = "Relationship & safety";
 "friend.report" = "Report an issue";
 "friend.report.sub" = "Notify the SEELI team about this account";
-"friend.report.confirm" = "Report this account?";
+"friend.report.confirm" = "Report %@'s account?";
 "friend.reported" = "Thank you. Your report has been received.";
 "friend.block" = "Block";
 "friend.block.sub" = "Stop all interactions with this person";
-"friend.block.confirm" = "Block this person? They will be removed from your circle.";
+"friend.block.confirm" = "Block %@? They will be removed from your circle.";
 "friend.remove" = "Remove friend";
 "friend.remove.sub" = "Disconnect from this person";
-"friend.remove.confirm" = "Disconnect from this person?";
+"friend.remove.confirm" = "Disconnect from %@?";
 "friend.footer" = "You can always review your connections.";
 "friend.gone" = "This content could not be found.";
 
@@ -406,6 +406,8 @@
 "error.live_too_large" = "The Live Photo video is too large.";
 
 /* What's new 1.4 */
+"whatsnew.live.title" = "Live Photo";
+"whatsnew.live.body" = "Capture Live Photos in the camera (top-right button). Press and hold a photo to see the moment move.";
 "whatsnew.future.title" = "To my future self";
 "whatsnew.future.body" = "Tap “…” under your note to write a thought for yourself. You'll read it when the photo comes back, and only you can see it.";
 "whatsnew.tags.title" = "See who it's shared with";

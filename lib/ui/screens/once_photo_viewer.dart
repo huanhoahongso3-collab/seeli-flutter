@@ -37,8 +37,12 @@ class _OncePhotoViewerState extends State<OncePhotoViewer>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && mounted) {
+      Navigator.of(context).maybePop();
+      return;
+    }
     final hide = state != AppLifecycleState.resumed;
-    if (hide != _hiddenForPrivacy) {
+    if (hide != _hiddenForPrivacy && mounted) {
       setState(() => _hiddenForPrivacy = hide);
     }
   }

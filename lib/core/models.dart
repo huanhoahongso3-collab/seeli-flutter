@@ -44,8 +44,11 @@ class ShareInfo {
       };
 }
 
-String _initialOf(String name) =>
-    name.isEmpty ? '?' : name.substring(0, 1).toUpperCase();
+String _initialOf(String name) {
+  final trimmed = name.trim();
+  if (trimmed.isEmpty) return '?';
+  return String.fromCharCode(trimmed.runes.first).toUpperCase();
+}
 
 DateTime _parseDate(dynamic v) => DateTime.parse(v as String).toUtc();
 DateTime? _parseDateOpt(dynamic v) =>
@@ -728,8 +731,8 @@ class FriendInvite {
     final trimmed = raw.trim();
     final uri = Uri.tryParse(trimmed);
     if (uri != null && uri.scheme == 'seeli' && uri.host == 'add') {
-      final code = uri.queryParameters['c'];
-      if (code != null && code.isNotEmpty) {
+      final code = uri.queryParameters['c']?.trim();
+      if (code != null && RegExp(r'^[A-Za-z0-9]{4,32}$').hasMatch(code)) {
         return FriendInvite(
           code: code.toUpperCase(),
           name: uri.queryParameters['n'] ?? '',
@@ -746,75 +749,110 @@ class FriendInvite {
 
 sealed class SeeliRoute {
   const SeeliRoute();
+  String get routeKey;
 }
 
 class CameraRoute extends SeeliRoute {
   const CameraRoute();
+  @override
+  String get routeKey => 'camera';
 }
 
 class PostRoute extends SeeliRoute {
   const PostRoute();
+  @override
+  String get routeKey => 'post';
 }
 
 class AudienceRoute extends SeeliRoute {
   const AudienceRoute();
+  @override
+  String get routeKey => 'audience';
 }
 
 class PostedRoute extends SeeliRoute {
   const PostedRoute();
+  @override
+  String get routeKey => 'posted';
 }
 
 class ConnectRoute extends SeeliRoute {
   const ConnectRoute();
+  @override
+  String get routeKey => 'connect';
 }
 
 class MemoriesRoute extends SeeliRoute {
   const MemoriesRoute();
+  @override
+  String get routeKey => 'memories';
 }
 
 class ProfileRoute extends SeeliRoute {
   const ProfileRoute();
+  @override
+  String get routeKey => 'profile';
 }
 
 class FriendsRoute extends SeeliRoute {
   const FriendsRoute();
+  @override
+  String get routeKey => 'friends';
 }
 
 class FriendProfileRoute extends SeeliRoute {
   final String id;
   const FriendProfileRoute(this.id);
+  @override
+  String get routeKey => 'friend:$id';
 }
 
 class PrivacyRoute extends SeeliRoute {
   const PrivacyRoute();
+  @override
+  String get routeKey => 'privacy';
 }
 
 class SettingsRoute extends SeeliRoute {
   const SettingsRoute();
+  @override
+  String get routeKey => 'settings';
 }
 
 class VerifiedRoute extends SeeliRoute {
   const VerifiedRoute();
+  @override
+  String get routeKey => 'verified';
 }
 
 class RequestsRoute extends SeeliRoute {
   const RequestsRoute();
+  @override
+  String get routeKey => 'requests';
 }
 
 class ScanRoute extends SeeliRoute {
   const ScanRoute();
+  @override
+  String get routeKey => 'scan';
 }
 
 class MyQRRoute extends SeeliRoute {
   const MyQRRoute();
+  @override
+  String get routeKey => 'myqr';
 }
 
 class ReunionRoute extends SeeliRoute {
   final String id;
   const ReunionRoute(this.id);
+  @override
+  String get routeKey => 'reunion:$id';
 }
 
 class MomentDetailRoute extends SeeliRoute {
   final String id;
   const MomentDetailRoute(this.id);
+  @override
+  String get routeKey => 'detail:$id';
 }

@@ -182,8 +182,10 @@ class ApiClient {
       req.body = jsonEncode(body);
     }
 
-    final streamed = await _client.send(req).timeout(timeout);
-    final res = await http.Response.fromStream(streamed);
+    final res = await _client
+        .send(req)
+        .then(http.Response.fromStream)
+        .timeout(timeout);
 
     if (res.statusCode == 401) {
       if (allowUnauthorizedCallback) {
@@ -210,7 +212,9 @@ class ApiClient {
   }
 
   Future<Uint8List> fetchBytes(String url, {bool noStore = true}) async {
-    final resolved = url.startsWith('http') ? url : '$_baseUrl$url';
+    final resolved = url.startsWith('http')
+        ? url
+        : '$_baseUrl${url.startsWith('/') ? '' : '/'}$url';
     final res = await _client.get(
       Uri.parse(resolved),
       headers: {
@@ -292,7 +296,7 @@ class ApiClient {
 
   Future<void> logout() async {
     try {
-      await _request('POST', 'auth/logout');
+      await _request('POST', 'auth/logout', allowUnauthorizedCallback: false);
     } catch (_) {}
   }
 
@@ -351,7 +355,12 @@ class ApiClient {
   }
 
   Future<void> unregisterDevice(String token) async {
-    await _request('DELETE', 'me/device', body: {'token': token});
+    await _request(
+      'DELETE',
+      'me/device',
+      body: {'token': token},
+      allowUnauthorizedCallback: false,
+    );
   }
 
   // --- Moments ---
@@ -405,10 +414,10 @@ class ApiClient {
       );
     }
 
-    final streamed = await _client
+    final res = await _client
         .send(req)
+        .then(http.Response.fromStream)
         .timeout(const Duration(seconds: 120));
-    final res = await http.Response.fromStream(streamed);
     if (res.statusCode == 401) {
       onUnauthorized?.call();
       throw const ApiException(401, 'Unauthorized', code: 'unauthorized');
@@ -524,8 +533,8 @@ class ApiClient {
 
   // --- Friends, Invites & Safety ---
   Future<InvitePreview> previewInvite(String code) async {
-    final data =
-        await _request('GET', 'invites/$code') as Map<String, dynamic>;
+    final data = await _request('GET', 'invites/${Uri.encodeComponent(code)}')
+        as Map<String, dynamic>;
     return InvitePreview.fromJson(data);
   }
 

@@ -13,55 +13,63 @@ class MemoriesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final c = SeeliColors.of(context);
-    final moments = store.allMoments;
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final c = SeeliColors.of(context);
+        final moments = store.allMoments;
 
-    // Group by Year-Month
-    final groups = <(int, int), List<Moment>>{};
-    for (final m in moments) {
-      final local = m.createdAt.toLocal();
-      final key = (local.year, local.month);
-      groups.putIfAbsent(key, () => []).add(m);
-    }
+        // Group by Year-Month
+        final groups = <(int, int), List<Moment>>{};
+        for (final m in moments) {
+          final local = m.createdAt.toLocal();
+          final key = (local.year, local.month);
+          groups.putIfAbsent(key, () => []).add(m);
+        }
 
-    return SeeliScreen(
-      title: l10n('memories.title'),
-      onBack: () => store.pop(),
-      scrollable: false,
-      padding: EdgeInsets.zero,
-      child: RefreshIndicator(
-        color: c.green,
-        onRefresh: store.refresh,
-        child: moments.isEmpty
-            ? ListView(
-                children: [
-                  const SizedBox(height: 120),
-                  Center(
-                    child: Text(
-                      l10n('memories.empty'),
-                      style: SeeliTheme.mincho(
-                        context,
-                        size: 15,
-                        color: c.muted,
+        return SeeliScreen(
+          title: l10n('memories.title'),
+          onBack: () => store.pop(),
+          scrollable: false,
+          padding: EdgeInsets.zero,
+          child: RefreshIndicator(
+            color: c.green,
+            onRefresh: store.refresh,
+            child: moments.isEmpty
+                ? ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: [
+                      const SizedBox(height: 120),
+                      Center(
+                        child: Text(
+                          l10n('memories.empty'),
+                          style: SeeliTheme.mincho(
+                            context,
+                            size: 15,
+                            color: c.muted,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
+                  )
+                : ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    children: [
+                      for (final entry in groups.entries) ...[
+                        SectionTitle(
+                          DateText.monthTitle(entry.key.$1, entry.key.$2),
+                        ),
+                        ...entry.value.map((m) => _MemoryCard(moment: m)),
+                      ],
+                      const SizedBox(height: 24),
+                    ],
                   ),
-                ],
-              )
-            : ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                children: [
-                  for (final entry in groups.entries) ...[
-                    SectionTitle(
-                      DateText.monthTitle(entry.key.$1, entry.key.$2),
-                    ),
-                    ...entry.value.map((m) => _MemoryCard(moment: m)),
-                  ],
-                  const SizedBox(height: 24),
-                ],
-              ),
-      ),
+          ),
+        );
+      },
     );
   }
 }
@@ -105,9 +113,11 @@ class _MemoryCard extends StatelessWidget {
                 children: [
                   Icon(Icons.cloud_upload_outlined, size: 18, color: c.muted),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n('memories.uploading'),
-                    style: TextStyle(fontSize: 13, color: c.muted),
+                  Expanded(
+                    child: Text(
+                      l10n('memories.uploading'),
+                      style: TextStyle(fontSize: 13, color: c.muted),
+                    ),
                   ),
                 ],
               )
@@ -155,11 +165,13 @@ class _MemoryCard extends StatelessWidget {
                 children: [
                   Icon(Icons.bedtime_outlined, size: 17, color: c.muted),
                   const SizedBox(width: 8),
-                  Text(
-                    l10n('memories.sleeping_until', [
-                      DateText.long(moment.revealAt),
-                    ]),
-                    style: TextStyle(fontSize: 13, color: c.muted),
+                  Expanded(
+                    child: Text(
+                      l10n('memories.sleeping_until', [
+                        DateText.long(moment.revealAt),
+                      ]),
+                      style: TextStyle(fontSize: 13, color: c.muted),
+                    ),
                   ),
                 ],
               ),

@@ -60,10 +60,15 @@ class _LivePhotoPlayerState extends State<LivePhotoPlayer> {
   VideoPlayerController? _controller;
   bool _playing = false;
   bool _ready = false;
+  bool _holding = false;
+
+  bool get _hasFile {
+    final path = widget.liveFilePath;
+    return path != null && path.isNotEmpty && File(path).existsSync();
+  }
 
   bool get _hasLive =>
-      (widget.liveFilePath != null && widget.liveFilePath!.isNotEmpty) ||
-      (widget.liveUrl != null && widget.liveUrl!.isNotEmpty);
+      _hasFile || (widget.liveUrl != null && widget.liveUrl!.isNotEmpty);
 
   @override
   void initState() {
@@ -73,15 +78,38 @@ class _LivePhotoPlayerState extends State<LivePhotoPlayer> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant LivePhotoPlayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.liveFilePath != widget.liveFilePath ||
+        oldWidget.liveUrl != widget.liveUrl) {
+      _controller?.dispose();
+      _controller = null;
+      _ready = false;
+      _playing = false;
+      _holding = false;
+      if (_hasLive) {
+        _initVideo();
+      }
+    }
+  }
+
   Future<void> _initVideo() async {
     try {
-      final ctrl = widget.liveFilePath != null
+      final ctrl = _hasFile
           ? VideoPlayerController.file(File(widget.liveFilePath!))
           : VideoPlayerController.networkUrl(Uri.parse(widget.liveUrl!));
-      _controller = ctrl;
       await ctrl.initialize();
+      if (!mounted) {
+        await ctrl.dispose();
+        return;
+      }
       await ctrl.setLooping(true);
-      if (!mounted) return;
+      if (!mounted) {
+        await ctrl.dispose();
+        return;
+      }
+      _controller = ctrl;
       setState(() => _ready = true);
       if (widget.autoPlay) {
         await ctrl.play();
@@ -92,21 +120,30 @@ class _LivePhotoPlayerState extends State<LivePhotoPlayer> {
 
   Future<void> _startHold() async {
     if (!_ready || _controller == null) return;
+    _holding = true;
     HapticFeedback.lightImpact();
     await _controller!.seekTo(Duration.zero);
+    if (!mounted || !_holding || _controller == null) return;
     await _controller!.play();
-    if (mounted) setState(() => _playing = true);
+    if (!mounted || !_holding) {
+      await _controller?.pause();
+      return;
+    }
+    setState(() => _playing = true);
   }
 
   Future<void> _stopHold() async {
+    _holding = false;
     if (_controller == null || widget.autoPlay) return;
     await _controller!.pause();
+    if (!mounted || _controller == null) return;
     await _controller!.seekTo(Duration.zero);
     if (mounted) setState(() => _playing = false);
   }
 
   @override
   void dispose() {
+    _holding = false;
     _controller?.dispose();
     super.dispose();
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import '../../core/app_store.dart';
 import '../../core/date_text.dart';
@@ -29,17 +30,22 @@ class _ConnectScreenState extends State<ConnectScreen> {
 
   @override
   void dispose() {
-    AppStore.shared.forgetOncePhotos();
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => AppStore.shared.forgetOncePhotos(notify: false),
+    );
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final c = SeeliColors.of(context);
-    final posts = store.friendPosts;
-    final incoming = store.friendRequests.incoming;
-    final now = store.now;
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final c = SeeliColors.of(context);
+        final posts = store.friendPosts;
+        final incoming = store.friendRequests.incoming;
+        final now = store.now;
 
     final recentActivity = store.activity.where((a) {
       final days = now.difference(a.at).inDays;
@@ -140,6 +146,8 @@ class _ConnectScreenState extends State<ConnectScreen> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 }
@@ -353,7 +361,7 @@ class _FriendPostCard extends StatelessWidget {
 
 class _OncePhotoTile extends StatefulWidget {
   final FriendPost post;
-  final List<int> bytes;
+  final Uint8List bytes;
   final VoidCallback onOpen;
 
   const _OncePhotoTile({
@@ -390,7 +398,7 @@ class _OncePhotoTileState extends State<_OncePhotoTile> {
           child: LivePhotoPlayer(
             liveFilePath: livePath,
             stillChild: Image.memory(
-              AppStore.shared.onceImages[widget.post.id]!,
+              widget.bytes,
               height: 220,
               width: double.infinity,
               fit: BoxFit.cover,

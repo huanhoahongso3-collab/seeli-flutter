@@ -217,32 +217,58 @@ class _AudienceScreenState extends State<AudienceScreen> {
     } catch (_) {}
   }
 
+  int _remainingQuota() {
+    if (_limits == null) return 0;
+    final nowUtc = DateTime.now().toUtc();
+    bool isToday(PendingUpload o) {
+      final d = o.createdAt.toUtc();
+      return d.year == nowUtc.year &&
+          d.month == nowUtc.month &&
+          d.day == nowUtc.day;
+    }
+
+    final outboxPrivate = AppStore.shared.outbox
+        .where((o) => o.audience == Audience.onlyMe && isToday(o))
+        .length;
+    final outboxShared = AppStore.shared.outbox
+        .where((o) => o.audience != Audience.onlyMe && isToday(o))
+        .length;
+    final raw = _selected == Audience.onlyMe
+        ? _limits!.priv.remaining - outboxPrivate
+        : _limits!.shared.remaining - outboxShared;
+    return raw < 0 ? 0 : raw;
+  }
+
   bool _isLimitReached() {
     if (_limits == null) return false;
-    final outboxPrivate =
-        AppStore.shared.outbox.where((o) => o.audience == Audience.onlyMe).length;
-    final outboxShared =
-        AppStore.shared.outbox.where((o) => o.audience != Audience.onlyMe).length;
-    if (_selected == Audience.onlyMe) {
-      return _limits!.priv.remaining - outboxPrivate <= 0;
-    }
-    return _limits!.shared.remaining - outboxShared <= 0;
+    return _remainingQuota() <= 0;
   }
 
   Future<void> _commit() async {
+    if (_submitting) return;
     if (_isLimitReached()) {
       _showLimitDialog();
       return;
     }
     setState(() => _submitting = true);
-    final draft = AppStore.shared.activeDraft;
-    if (draft != null) {
-      draft.audience = _selected;
-      draft.recipients = _selected == Audience.selected ? _recipients : [];
-      await AppStore.shared.commitDraft();
+    try {
+      final draft = AppStore.shared.activeDraft;
+      if (draft != null) {
+        draft.audience = _selected;
+        draft.recipients = _selected == Audience.selected ? _recipients : [];
+        await AppStore.shared.commitDraft();
+      }
+      if (!mounted) return;
+      AppStore.shared.push(const PostedRoute());
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
     }
-    if (!mounted) return;
-    AppStore.shared.push(const PostedRoute());
   }
 
   void _showLimitDialog() {
@@ -273,12 +299,13 @@ class _AudienceScreenState extends State<AudienceScreen> {
     );
   }
 
-  void _openCloseFriendsSheet() {
-    showModalBottomSheet<void>(
+  Future<void> _openCloseFriendsSheet() async {
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => const CloseFriendsSheet(),
     );
+    if (mounted) setState(() {});
   }
 
   void _openFriendPicker() async {
@@ -359,11 +386,7 @@ class _AudienceScreenState extends State<AudienceScreen> {
           if (_limits != null) ...[
             const SizedBox(height: 16),
             Text(
-              l10n('limits.remaining', [
-                _selected == Audience.onlyMe
-                    ? _limits!.priv.remaining
-                    : _limits!.shared.remaining,
-              ]),
+              l10n('limits.remaining', [_remainingQuota()]),
               style: TextStyle(fontSize: 12, color: c.muted),
             ),
           ],
@@ -492,11 +515,7 @@ class _CloseFriendsSheetState extends State<CloseFriendsSheet> {
                         try {
                           final updated = await ApiClient.shared
                               .updateFriend(f.id, close: val ?? false);
-                          final idx = AppStore.shared.friends
-                              .indexWhere((x) => x.id == f.id);
-                          if (idx != -1) {
-                            AppStore.shared.friends[idx] = updated;
-                          }
+                          AppStore.shared.upsertFriend(updated);
                           if (mounted) setState(() {});
                         } catch (_) {}
                       },
@@ -540,7 +559,12 @@ class _FriendPickerSheetState extends State<FriendPickerSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          20 + MediaQuery.viewInsetsOf(context).bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

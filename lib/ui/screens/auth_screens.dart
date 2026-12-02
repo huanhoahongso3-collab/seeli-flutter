@@ -285,9 +285,14 @@ class _AccountCreatedScreenState extends State<AccountCreatedScreen>
     vsync: this,
     duration: const Duration(milliseconds: 700),
   )..forward();
+  late final CurvedAnimation _scaleAnim = CurvedAnimation(
+    parent: _ctrl,
+    curve: Curves.easeOutBack,
+  );
 
   @override
   void dispose() {
+    _scaleAnim.dispose();
     _ctrl.dispose();
     super.dispose();
   }
@@ -299,7 +304,7 @@ class _AccountCreatedScreenState extends State<AccountCreatedScreen>
       scrollable: false,
       child: Center(
         child: ScaleTransition(
-          scale: CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack),
+          scale: _scaleAnim,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

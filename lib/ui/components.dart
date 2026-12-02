@@ -129,23 +129,20 @@ class SeeliCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = SeeliColors.of(context);
-    final box = Container(
+    final inner = SizedBox(
       width: double.infinity,
-      padding: padding,
-      decoration: BoxDecoration(
-        color: color ?? c.card,
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: child,
+      child: Padding(padding: padding, child: child),
     );
-    if (onTap == null) return box;
     return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(radius),
-        onTap: onTap,
-        child: box,
-      ),
+      color: color ?? c.card,
+      borderRadius: BorderRadius.circular(radius),
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null
+          ? inner
+          : InkWell(
+              onTap: onTap,
+              child: inner,
+            ),
     );
   }
 }
@@ -567,26 +564,61 @@ class HairLine extends StatelessWidget {
 }
 
 /// Parses markdown `[label](url)` links into clickable TextSpans.
-class LinkText extends StatelessWidget {
+class LinkText extends StatefulWidget {
   final String text;
   final TextStyle? style;
 
   const LinkText(this.text, {super.key, this.style});
 
   @override
+  State<LinkText> createState() => _LinkTextState();
+}
+
+class _LinkTextState extends State<LinkText> {
+  final List<TapGestureRecognizer> _recognizers = [];
+
+  void _clearRecognizers() {
+    for (final r in _recognizers) {
+      r.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  @override
+  void didUpdateWidget(covariant LinkText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.text != widget.text) {
+      _clearRecognizers();
+    }
+  }
+
+  @override
+  void dispose() {
+    _clearRecognizers();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    _clearRecognizers();
     final c = SeeliColors.of(context);
-    final baseStyle = style ?? TextStyle(fontSize: 13, color: c.muted);
+    final baseStyle = widget.style ?? TextStyle(fontSize: 13, color: c.muted);
     final regex = RegExp(r'\[([^\]]+)\]\(([^)]+)\)');
     final spans = <InlineSpan>[];
     var lastEnd = 0;
 
-    for (final match in regex.allMatches(text)) {
+    for (final match in regex.allMatches(widget.text)) {
       if (match.start > lastEnd) {
-        spans.add(TextSpan(text: text.substring(lastEnd, match.start)));
+        spans.add(TextSpan(text: widget.text.substring(lastEnd, match.start)));
       }
       final label = match.group(1)!;
       final url = match.group(2)!;
+      final recognizer = TapGestureRecognizer()
+        ..onTap = () {
+          final uri = Uri.tryParse(url);
+          if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
+        };
+      _recognizers.add(recognizer);
       spans.add(
         TextSpan(
           text: label,
@@ -594,17 +626,13 @@ class LinkText extends StatelessWidget {
             color: c.green,
             decoration: TextDecoration.underline,
           ),
-          recognizer: TapGestureRecognizer()
-            ..onTap = () {
-              final uri = Uri.tryParse(url);
-              if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
-            },
+          recognizer: recognizer,
         ),
       );
       lastEnd = match.end;
     }
-    if (lastEnd < text.length) {
-      spans.add(TextSpan(text: text.substring(lastEnd)));
+    if (lastEnd < widget.text.length) {
+      spans.add(TextSpan(text: widget.text.substring(lastEnd)));
     }
     return RichText(text: TextSpan(style: baseStyle, children: spans));
   }

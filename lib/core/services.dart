@@ -98,7 +98,6 @@ class NotificationService {
     void Function(String? payload)? onSelectNotification,
   }) async {
     if (_initialized) return;
-    _initialized = true;
     tz_data.initializeTimeZones();
 
     const androidInit = AndroidInitializationSettings('@drawable/ic_stat_eye');
@@ -113,6 +112,14 @@ class NotificationService {
         onSelectNotification?.call(resp.payload);
       },
     );
+    _initialized = true;
+
+    try {
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp == true) {
+        onSelectNotification?.call(launch!.notificationResponse?.payload);
+      }
+    } catch (_) {}
 
     if (Platform.isAndroid) {
       final androidImpl = _plugin.resolvePlatformSpecificImplementation<
@@ -134,6 +141,13 @@ class NotificationService {
         ),
       );
     }
+  }
+
+  static Future<void> cancelAll() async {
+    if (!_initialized) return;
+    try {
+      await _plugin.cancelAll();
+    } catch (_) {}
   }
 
   static Future<void> requestPermission() async {

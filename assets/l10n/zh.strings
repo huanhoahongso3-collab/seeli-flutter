@@ -147,14 +147,14 @@
 "friend.safety" = "关系与安全";
 "friend.report" = "报告问题";
 "friend.report.sub" = "向 SEELI 团队反馈此账号";
-"friend.report.confirm" = "举报此账号？";
+"friend.report.confirm" = "举报 %@ 的账号？";
 "friend.reported" = "感谢反馈，我们已收到你的举报。";
 "friend.block" = "屏蔽";
 "friend.block.sub" = "停止与此人的所有互动";
-"friend.block.confirm" = "屏蔽此人？对方将从你的圈子中移除。";
+"friend.block.confirm" = "屏蔽 %@？对方将从你的圈子中移除。";
 "friend.remove" = "删除好友";
 "friend.remove.sub" = "取消与此人的联系";
-"friend.remove.confirm" = "取消与此人的好友关系？";
+"friend.remove.confirm" = "取消与 %@ 的好友关系？";
 "friend.footer" = "你可以随时查看自己的联系列表。";
 "friend.gone" = "找不到此内容。";
 
@@ -406,6 +406,8 @@
 "error.live_too_large" = "实况照片的视频太大。";
 
 /* What's new 1.4 */
+"whatsnew.live.title" = "实况照片";
+"whatsnew.live.body" = "可在相机中拍摄实况照片（右上角按钮）。长按照片即可看到动态瞬间。";
 "whatsnew.future.title" = "写给未来的自己";
 "whatsnew.future.body" = "点击感想下方的“…”，给自己写一句话。照片回来时你会读到，只有你能看到。";
 "whatsnew.tags.title" = "清楚谁能看到";

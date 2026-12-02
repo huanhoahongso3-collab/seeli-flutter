@@ -16,6 +16,7 @@ class _SurveySheetState extends State<SurveySheet> {
   final Map<String, dynamic> _answers = {};
   final Map<String, TextEditingController> _textCtrls = {};
   bool _submitting = false;
+  String? _error;
 
   @override
   void dispose() {
@@ -26,13 +27,30 @@ class _SurveySheetState extends State<SurveySheet> {
   }
 
   Future<void> _submit() async {
-    setState(() => _submitting = true);
-    try {
-      for (final entry in _textCtrls.entries) {
-        _answers[entry.key] = entry.value.text.trim();
+    if (_submitting) return;
+    for (final entry in _textCtrls.entries) {
+      _answers[entry.key] = entry.value.text.trim();
+    }
+    for (final q in widget.survey.questions) {
+      if (!q.required) continue;
+      final ans = _answers[q.id];
+      final missing = ans == null ||
+          (ans is String && ans.trim().isEmpty) ||
+          (ans is List && ans.isEmpty);
+      if (missing) {
+        setState(() => _error = q.title);
+        return;
       }
+    }
+    setState(() {
+      _submitting = true;
+      _error = null;
+    });
+    try {
       await AppStore.shared.submitSurvey(widget.survey.milestone, _answers);
       if (mounted) Navigator.pop(context);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _submitting = false);
     }
@@ -137,6 +155,8 @@ class _SurveySheetState extends State<SurveySheet> {
                   ),
                 const SizedBox(height: 16),
               ],
+              ErrorText(_error),
+              if (_error != null) const SizedBox(height: 12),
               PrimaryButton(
                 label: 'Gửi',
                 loading: _submitting,

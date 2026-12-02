@@ -11,14 +11,17 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final c = SeeliColors.of(context);
-    final due = store.dueMoments;
-    final sleeping = store.sleepingCount;
-    final badge = store.connectBadgeCount;
-    final initial = store.account?.initial ?? '?';
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final c = SeeliColors.of(context);
+        final due = store.dueMoments;
+        final sleeping = store.sleepingCount;
+        final badge = store.connectBadgeCount;
+        final initial = store.account?.initial ?? '?';
 
-    return Scaffold(
+        return Scaffold(
       backgroundColor: c.bg,
       body: SafeArea(
         child: Padding(
@@ -198,6 +201,8 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+      },
     );
   }
 }

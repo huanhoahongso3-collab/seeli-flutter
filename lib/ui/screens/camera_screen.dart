@@ -33,8 +33,9 @@ class _CameraScreenState extends State<CameraScreen> {
   Future<void> _initCamera() async {
     try {
       final cameras = await availableCameras();
+      if (!mounted) return;
       if (cameras.isEmpty) {
-        if (mounted) setState(() => _cameraUnavailable = true);
+        setState(() => _cameraUnavailable = true);
         return;
       }
       final back = cameras.firstWhere(
@@ -46,9 +47,12 @@ class _CameraScreenState extends State<CameraScreen> {
         ResolutionPreset.high,
         enableAudio: false,
       );
-      _controller = ctrl;
       await ctrl.initialize();
-      if (!mounted) return;
+      if (!mounted) {
+        await ctrl.dispose();
+        return;
+      }
+      _controller = ctrl;
       setState(() => _ready = true);
     } catch (_) {
       if (mounted) setState(() => _cameraUnavailable = true);
@@ -63,7 +67,8 @@ class _CameraScreenState extends State<CameraScreen> {
     // Shutter flash
     setState(() => _flash = true);
     await Future.delayed(const Duration(milliseconds: 90));
-    if (mounted) setState(() => _flash = false);
+    if (!mounted) return;
+    setState(() => _flash = false);
 
     Uint8List bytes;
     try {
@@ -77,9 +82,9 @@ class _CameraScreenState extends State<CameraScreen> {
       bytes = PlaceholderPhoto.make();
     }
 
+    if (!mounted) return;
     AppStore.shared.startDraft(bytes);
 
-    if (!mounted) return;
     // Blind camera: no photo preview, show "Let go." for 1.2s then navigate to Post
     setState(() => _released = true);
     await Future.delayed(const Duration(milliseconds: 1200));
@@ -97,6 +102,7 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   Widget build(BuildContext context) {
     final c = SeeliColors.of(context);
+    final previewSize = _controller?.value.previewSize;
     return Scaffold(
       backgroundColor: c.night,
       body: SafeArea(
@@ -107,7 +113,16 @@ class _CameraScreenState extends State<CameraScreen> {
               Positioned.fill(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(24),
-                  child: CameraPreview(_controller!),
+                  child: previewSize != null
+                      ? FittedBox(
+                          fit: BoxFit.cover,
+                          child: SizedBox(
+                            width: previewSize.height,
+                            height: previewSize.width,
+                            child: CameraPreview(_controller!),
+                          ),
+                        )
+                      : CameraPreview(_controller!),
                 ),
               )
             else

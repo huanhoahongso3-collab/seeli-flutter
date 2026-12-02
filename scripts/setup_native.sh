@@ -37,6 +37,9 @@ setup_ios() {
   # (Sign in with Apple, app group) and the team for automatic signing.
   perl -pi -e "s/^(\s*)PRODUCT_BUNDLE_IDENTIFIER = com\.tunnaduong\.seeli;\n/\$1PRODUCT_BUNDLE_IDENTIFIER = com.tunnaduong.seeli;\n\$1CODE_SIGN_ENTITLEMENTS = Runner\/Runner.entitlements;\n\$1DEVELOPMENT_TEAM = ${TEAM_ID};\n/" "$pbx"
 
+  if [ ! -f ios/Podfile ]; then
+    flutter pub get >/dev/null
+  fi
   if [ -f ios/Podfile ]; then
     perl -pi -e "s/^#?\s*platform :ios, .*/platform :ios, '${IOS_TARGET}'/" ios/Podfile
   fi

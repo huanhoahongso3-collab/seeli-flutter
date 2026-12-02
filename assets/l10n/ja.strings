@@ -147,14 +147,14 @@
 "friend.safety" = "関係と安全の管理";
 "friend.report" = "問題を報告";
 "friend.report.sub" = "このアカウントを運営に知らせる";
-"friend.report.confirm" = "このアカウントを報告しますか？";
+"friend.report.confirm" = "%@さんのアカウントを報告しますか？";
 "friend.reported" = "ありがとうございます。報告を受け付けました。";
 "friend.block" = "ブロック";
 "friend.block.sub" = "相手とのやり取りを停止する";
-"friend.block.confirm" = "この人をブロックしますか？サークルから外れます。";
+"friend.block.confirm" = "%@さんをブロックしますか？サークルから外れます。";
 "friend.remove" = "友だちを削除";
 "friend.remove.sub" = "この人とのつながりを解除する";
-"friend.remove.confirm" = "この人とのつながりを解除しますか？";
+"friend.remove.confirm" = "%@さんとのつながりを解除しますか？";
 "friend.footer" = "つながりは、いつでも自分で見直せます。";
 "friend.gone" = "このコンテンツは見つかりません。";
 

@@ -15,11 +15,14 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final acc = store.account;
-    final c = SeeliColors.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final acc = store.account;
+        final c = SeeliColors.of(context);
 
-    return SeeliScreen(
+        return SeeliScreen(
       title: l10n('profile.title'),
       onBack: () => store.pop(),
       trailing: IconButton(
@@ -137,6 +140,8 @@ class ProfileScreen extends StatelessWidget {
         ],
       ),
     );
+      },
+    );
   }
 }
 
@@ -225,47 +230,52 @@ class FriendsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final c = SeeliColors.of(context);
-    final friends = store.friends;
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final c = SeeliColors.of(context);
+        final friends = store.friends;
 
-    return SeeliScreen(
-      title: l10n('friends.title'),
-      onBack: () => store.pop(),
-      trailing: IconButton(
-        onPressed: () => store.push(const ScanRoute()),
-        icon: Icon(Icons.person_add_outlined, color: c.ink),
-      ),
-      child: friends.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.only(top: 64),
-              child: Center(
-                child: Text(
-                  l10n('friends.empty'),
-                  style: TextStyle(color: c.muted),
-                ),
-              ),
-            )
-          : SeeliCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (int i = 0; i < friends.length; i++) ...[
-                    if (i > 0) const HairLine(),
-                    MenuRow(
-                      title: friends[i].name,
-                      subtitle: '@${friends[i].handle}',
-                      leading: Avatar(initial: friends[i].initial, size: 38),
-                      trailing: friends[i].isClose
-                          ? Icon(Icons.star_rounded, color: c.sun, size: 20)
-                          : null,
-                      onTap: () =>
-                          store.push(FriendProfileRoute(friends[i].id)),
+        return SeeliScreen(
+          title: l10n('friends.title'),
+          onBack: () => store.pop(),
+          trailing: IconButton(
+            onPressed: () => store.push(const ScanRoute()),
+            icon: Icon(Icons.person_add_outlined, color: c.ink),
+          ),
+          child: friends.isEmpty
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 64),
+                  child: Center(
+                    child: Text(
+                      l10n('friends.empty'),
+                      style: TextStyle(color: c.muted),
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ),
+                )
+              : SeeliCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < friends.length; i++) ...[
+                        if (i > 0) const HairLine(),
+                        MenuRow(
+                          title: friends[i].name,
+                          subtitle: '@${friends[i].handle}',
+                          leading: Avatar(initial: friends[i].initial, size: 38),
+                          trailing: friends[i].isClose
+                              ? Icon(Icons.star_rounded, color: c.sun, size: 20)
+                              : null,
+                          onTap: () =>
+                              store.push(FriendProfileRoute(friends[i].id)),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+        );
+      },
     );
   }
 }
@@ -299,8 +309,7 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
       if (f == null) return;
       try {
         final updated = await ApiClient.shared.updateFriend(f.id, memo: value);
-        final idx = AppStore.shared.friends.indexWhere((x) => x.id == f.id);
-        if (idx != -1) AppStore.shared.friends[idx] = updated;
+        AppStore.shared.upsertFriend(updated);
       } catch (_) {}
     });
   }
@@ -308,19 +317,33 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
   Future<void> _toggleClose(bool val) async {
     final f = _friend;
     if (f == null) return;
-    final updated = await ApiClient.shared.updateFriend(f.id, close: val);
-    final idx = AppStore.shared.friends.indexWhere((x) => x.id == f.id);
-    if (idx != -1) AppStore.shared.friends[idx] = updated;
-    if (mounted) setState(() {});
+    try {
+      final updated = await ApiClient.shared.updateFriend(f.id, close: val);
+      AppStore.shared.upsertFriend(updated);
+      if (mounted) setState(() {});
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    }
   }
 
   Future<void> _toggleMuted(bool val) async {
     final f = _friend;
     if (f == null) return;
-    final updated = await ApiClient.shared.updateFriend(f.id, muted: val);
-    final idx = AppStore.shared.friends.indexWhere((x) => x.id == f.id);
-    if (idx != -1) AppStore.shared.friends[idx] = updated;
-    if (mounted) setState(() {});
+    try {
+      final updated = await ApiClient.shared.updateFriend(f.id, muted: val);
+      AppStore.shared.upsertFriend(updated);
+      if (mounted) setState(() {});
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    }
   }
 
   Future<void> _confirmAction({
@@ -346,7 +369,15 @@ class _FriendProfileScreenState extends State<FriendProfileScreen> {
       ),
     );
     if (ok == true) {
-      await action();
+      try {
+        await action();
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(e.toString())),
+          );
+        }
+      }
     }
   }
 
@@ -517,25 +548,42 @@ class FriendRequestsScreen extends StatefulWidget {
 
 class _FriendRequestsScreenState extends State<FriendRequestsScreen> {
   Future<void> _accept(String userId) async {
-    await ApiClient.shared.acceptFriendRequest(userId);
-    await AppStore.shared.refresh();
-    if (mounted) setState(() {});
+    try {
+      await ApiClient.shared.acceptFriendRequest(userId);
+      await AppStore.shared.refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    }
   }
 
   Future<void> _decline(String userId) async {
-    await ApiClient.shared.declineOrCancelFriendRequest(userId);
-    await AppStore.shared.refresh();
-    if (mounted) setState(() {});
+    try {
+      await ApiClient.shared.declineOrCancelFriendRequest(userId);
+      await AppStore.shared.refresh();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final reqs = AppStore.shared.friendRequests;
-    final c = SeeliColors.of(context);
-    return SeeliScreen(
-      title: l10n('profile.requests'),
-      onBack: () => AppStore.shared.pop(),
-      child: Column(
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final reqs = AppStore.shared.friendRequests;
+        final c = SeeliColors.of(context);
+        return SeeliScreen(
+          title: l10n('profile.requests'),
+          onBack: () => AppStore.shared.pop(),
+          child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (reqs.incoming.isEmpty && reqs.outgoing.isEmpty)
@@ -619,6 +667,8 @@ class _FriendRequestsScreenState extends State<FriendRequestsScreen> {
         ],
       ),
     );
+      },
+    );
   }
 }
 
@@ -632,62 +682,75 @@ class PrivacyScreen extends StatefulWidget {
 class _PrivacyScreenState extends State<PrivacyScreen> {
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final c = SeeliColors.of(context);
-    return SeeliScreen(
-      title: l10n('profile.privacy'),
-      onBack: () => store.pop(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionTitle(l10n('privacy.default_audience')),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final c = SeeliColors.of(context);
+        return SeeliScreen(
+          title: l10n('profile.privacy'),
+          onBack: () => store.pop(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Audience.onlyMe,
-              Audience.closeFriends,
-              Audience.circle,
-            ].map((aud) {
-              return SeeliChip(
-                label: aud.badge,
-                selected: store.defaultAudience == aud,
-                onTap: () async {
-                  await store.setDefaultAudience(aud);
-                  setState(() {});
-                },
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 20),
-          SectionTitle(l10n('privacy.blocked')),
-          if (store.blocked.isEmpty)
-            Text(l10n('privacy.blocked.empty'), style: TextStyle(color: c.muted))
-          else
-            SeeliCard(
-              padding: EdgeInsets.zero,
-              child: Column(
+              SectionTitle(l10n('privacy.default_audience')),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  for (int i = 0; i < store.blocked.length; i++) ...[
-                    if (i > 0) const HairLine(),
-                    MenuRow(
-                      title: store.blocked[i].name,
-                      subtitle: '@${store.blocked[i].handle}',
-                      trailing: TextButton(
-                        onPressed: () async {
-                          await ApiClient.shared.unblock(store.blocked[i].id);
-                          await store.refresh();
-                          if (mounted) setState(() {});
-                        },
-                        child: Text(l10n('privacy.unblock')),
-                      ),
-                    ),
-                  ],
-                ],
+                  Audience.onlyMe,
+                  Audience.closeFriends,
+                  Audience.circle,
+                ].map((aud) {
+                  return SeeliChip(
+                    label: aud.badge,
+                    selected: store.defaultAudience == aud,
+                    onTap: () => store.setDefaultAudience(aud),
+                  );
+                }).toList(),
               ),
-            ),
-        ],
-      ),
+              const SizedBox(height: 20),
+              SectionTitle(l10n('privacy.blocked')),
+              if (store.blocked.isEmpty)
+                Text(
+                  l10n('privacy.blocked.empty'),
+                  style: TextStyle(color: c.muted),
+                )
+              else
+                SeeliCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      for (int i = 0; i < store.blocked.length; i++) ...[
+                        if (i > 0) const HairLine(),
+                        MenuRow(
+                          title: store.blocked[i].name,
+                          subtitle: '@${store.blocked[i].handle}',
+                          trailing: TextButton(
+                            onPressed: () async {
+                              try {
+                                await ApiClient.shared
+                                    .unblock(store.blocked[i].id);
+                                await store.refresh();
+                              } catch (e) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(e.toString())),
+                                  );
+                                }
+                              }
+                            },
+                            child: Text(l10n('privacy.unblock')),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -761,11 +824,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await AppStore.shared.clearSession();
     } on ApiException catch (e) {
       if (e.code == 'apple_reauth_required' && Platform.isIOS) {
-        final res = await SocialAuthHelper.signInWithApple();
-        if (res != null) {
-          await ApiClient.shared.deleteMe();
-          await AppStore.shared.clearSession();
+        try {
+          final code = await SocialAuthHelper.getAppleReauthCode();
+          if (code != null && code.isNotEmpty) {
+            await ApiClient.shared.deleteMe(appleAuthorizationCode: code);
+            await AppStore.shared.clearSession();
+          }
+        } catch (err) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(err.toString())),
+            );
+          }
         }
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString())),
+        );
       }
     }
   }
@@ -778,20 +859,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final store = AppStore.shared;
-    final c = SeeliColors.of(context);
+    return ListenableBuilder(
+      listenable: Listenable.merge([AppStore.shared, L10n.shared]),
+      builder: (context, _) {
+        final store = AppStore.shared;
+        final c = SeeliColors.of(context);
 
-    return SeeliScreen(
-      title: l10n('profile.settings'),
-      onBack: () => store.pop(),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionTitle(l10n('settings.language')),
-          LanguageSwitch(onChanged: () {
-            store.updateWidgets();
-            setState(() {});
-          }),
+        return SeeliScreen(
+          title: l10n('profile.settings'),
+          onBack: () => store.pop(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SectionTitle(l10n('settings.language')),
+              LanguageSwitch(onChanged: () {
+                store.updateWidgets();
+                if (mounted) setState(() {});
+              }),
           const SizedBox(height: 16),
           SectionTitle(l10n('settings.appearance')),
           Wrap(
@@ -919,6 +1003,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: 28),
         ],
       ),
+    );
+      },
     );
   }
 }

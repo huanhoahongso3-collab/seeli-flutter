@@ -66,6 +66,9 @@ class AppStore extends ChangeNotifier {
   Directory? _docsDir;
   Directory? _outboxDir;
   String? _fcmToken;
+  String? _pendingDeepLink;
+  int _sessionGeneration = 0;
+  bool _clearingSession = false;
   bool _flushingOutbox = false;
   StreamSubscription<List<ConnectivityResult>>? _connSub;
 
@@ -173,6 +176,11 @@ class AppStore extends ChangeNotifier {
       }
     } finally {
       initialized = true;
+      if (isLoggedIn && _pendingDeepLink != null) {
+        final link = _pendingDeepLink!;
+        _pendingDeepLink = null;
+        handleDeepLink(link);
+      }
       notifyListeners();
     }
   }
@@ -187,6 +195,10 @@ class AppStore extends ChangeNotifier {
           token: _fcmToken!,
           lang: L10n.shared.language.code,
         ));
+      }
+      final initialMsg = await messaging.getInitialMessage();
+      if (initialMsg != null) {
+        _routePushData(initialMsg.data);
       }
       messaging.onTokenRefresh.listen((t) {
         _fcmToken = t;
@@ -290,6 +302,8 @@ class AppStore extends ChangeNotifier {
     if (v) {
       await NotificationService.requestPermission();
       _scheduleReunions();
+    } else {
+      await NotificationService.cancelAll();
     }
     notifyListeners();
   }
@@ -368,6 +382,15 @@ class AppStore extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> _ensureDirs() async {
+    if (_docsDir != null && _outboxDir != null) return;
+    _docsDir ??= await getApplicationDocumentsDirectory();
+    _outboxDir = Directory('${_docsDir!.path}/outbox');
+    if (!await _outboxDir!.exists()) {
+      await _outboxDir!.create(recursive: true);
+    }
+  }
+
   Future<void> _saveCache() async {
     if (_docsDir == null) return;
     try {
@@ -381,11 +404,47 @@ class AppStore extends ChangeNotifier {
         'activity': activity.map((e) => e.toJson()).toList(),
         'friendRequests': friendRequests.toJson(),
       });
-      final tmp = File('${_docsDir!.path}/seeli-cache.json.tmp');
+      final tmp = File(
+        '${_docsDir!.path}/seeli-cache-${DateTime.now().microsecondsSinceEpoch}.tmp',
+      );
       final target = File('${_docsDir!.path}/seeli-cache.json');
       await tmp.writeAsString(payload, flush: true);
       await tmp.rename(target.path);
     } catch (_) {}
+  }
+
+  void upsertMoment(Moment moment) {
+    final idx = moments.indexWhere((m) => m.id == moment.id);
+    if (idx != -1) {
+      moments[idx] = moment;
+    } else {
+      moments.insert(0, moment);
+    }
+    unawaited(_saveCache());
+    unawaited(updateWidgets());
+    notifyListeners();
+  }
+
+  void removeMoment(String id) {
+    moments.removeWhere((m) => m.id == id);
+    unawaited(_saveCache());
+    unawaited(updateWidgets());
+    notifyListeners();
+  }
+
+  void upsertFriend(Friend friend) {
+    final idx = friends.indexWhere((f) => f.id == friend.id);
+    if (idx != -1) {
+      friends[idx] = friend;
+      unawaited(_saveCache());
+      notifyListeners();
+    }
+  }
+
+  void updateAccount(UserAccount updated) {
+    account = updated;
+    unawaited(_saveCache());
+    notifyListeners();
   }
 
   // --- Navigation ---
@@ -448,6 +507,7 @@ class AppStore extends ChangeNotifier {
 
   Future<void> refresh() async {
     if (!isLoggedIn || isRefreshing) return;
+    final gen = _sessionGeneration;
     isRefreshing = true;
     now = DateTime.now().toUtc();
     notifyListeners();
@@ -462,6 +522,7 @@ class AppStore extends ChangeNotifier {
         api.blocks(),
         api.activity(),
       ]);
+      if (gen != _sessionGeneration || !isLoggedIn) return;
       account = results[0] as UserAccount;
       moments = results[1] as List<Moment>;
       friends = results[2] as List<Friend>;
@@ -532,6 +593,7 @@ class AppStore extends ChangeNotifier {
   Future<void> handleAuthSuccess(AuthResponse res, {bool showWelcome = false}) async {
     await api.setToken(res.token);
     account = res.user;
+    _sessionGeneration++;
     isLoggedIn = true;
     welcomePending = showWelcome || res.isNew;
     if (_fcmToken != null) {
@@ -540,36 +602,70 @@ class AppStore extends ChangeNotifier {
         lang: L10n.shared.language.code,
       ));
     }
+    if (_pendingDeepLink != null) {
+      final link = _pendingDeepLink!;
+      _pendingDeepLink = null;
+      handleDeepLink(link);
+    }
     notifyListeners();
     await refresh();
   }
 
   Future<void> logout() async {
     if (_fcmToken != null) {
-      unawaited(api.unregisterDevice(_fcmToken!));
+      try {
+        await api.unregisterDevice(_fcmToken!);
+      } catch (_) {}
     }
     await api.logout();
     await clearSession();
   }
 
   Future<void> clearSession() async {
-    await api.setToken(null);
-    isLoggedIn = false;
-    welcomePending = false;
-    account = null;
-    moments = [];
-    friends = [];
-    friendPosts = [];
-    blocked = [];
-    outbox = [];
-    activity = [];
-    friendRequests = const FriendRequests();
-    activeDraft = null;
-    path.clear();
-    await forgetOncePhotos();
-    await _saveCache();
-    await updateWidgets();
-    notifyListeners();
+    if (_clearingSession) return;
+    _clearingSession = true;
+    try {
+      _sessionGeneration++;
+      await api.setToken(null);
+      isLoggedIn = false;
+      welcomePending = false;
+      account = null;
+      moments = [];
+      friends = [];
+      friendPosts = [];
+      blocked = [];
+      outbox = [];
+      activity = [];
+      friendRequests = const FriendRequests();
+      dailyLimits = null;
+      activeDraft = null;
+      pendingInvite = null;
+      dueSurvey = null;
+      openCommentsMomentId = null;
+      _pendingDeepLink = null;
+      _loadingOnce.clear();
+      path.clear();
+      if (_outboxDir != null) {
+        try {
+          if (await _outboxDir!.exists()) {
+            await for (final entity in _outboxDir!.list()) {
+              if (entity is File) {
+                try {
+                  await entity.delete();
+                } catch (_) {}
+              }
+            }
+          }
+        } catch (_) {}
+      }
+      await NotificationService.cancelAll();
+      await forgetOncePhotos(notify: false);
+      await _saveCache();
+      await updateWidgets();
+      notifyListeners();
+    } finally {
+      _clearingSession = false;
+    }
   }
 
   // --- Drafting & Outbox ---
@@ -584,6 +680,7 @@ class AppStore extends ChangeNotifier {
   Future<void> commitDraft() async {
     final draft = activeDraft;
     if (draft == null || draft.imageData == null) return;
+    await _ensureDirs();
     final id = 'local-${DateTime.now().millisecondsSinceEpoch}';
     final compressed = PhotoPrep.jpeg(draft.imageData!);
     final file = File('${_outboxDir!.path}/$id.jpg');
@@ -609,12 +706,17 @@ class AppStore extends ChangeNotifier {
   Future<void> flushOutbox() async {
     if (_flushingOutbox || !isLoggedIn || outbox.isEmpty) return;
     _flushingOutbox = true;
+    final gen = _sessionGeneration;
     try {
+      await _ensureDirs();
+      var pruned = false;
       final copy = List<PendingUpload>.from(outbox);
       for (final item in copy) {
+        if (gen != _sessionGeneration || !isLoggedIn) break;
         final file = File('${_outboxDir!.path}/${item.id}.jpg');
         if (!await file.exists()) {
           outbox.removeWhere((e) => e.id == item.id);
+          pruned = true;
           continue;
         }
         try {
@@ -629,9 +731,12 @@ class AppStore extends ChangeNotifier {
             demo: item.demo,
             futureNote: item.futureNote,
           );
+          if (gen != _sessionGeneration || !isLoggedIn) break;
           moments.insert(0, uploaded);
           outbox.removeWhere((e) => e.id == item.id);
-          await file.delete();
+          try {
+            await file.delete();
+          } catch (_) {}
           await _saveCache();
           _scheduleReunions();
           notifyListeners();
@@ -639,6 +744,10 @@ class AppStore extends ChangeNotifier {
           // Stop flushing on network failure; will retry later
           break;
         }
+      }
+      if (pruned && gen == _sessionGeneration) {
+        await _saveCache();
+        notifyListeners();
       }
     } finally {
       _flushingOutbox = false;
@@ -675,23 +784,30 @@ class AppStore extends ChangeNotifier {
     }
   }
 
-  Future<void> forgetOncePhotos() async {
+  Future<void> forgetOncePhotos({bool notify = true}) async {
+    final hadAny = onceImages.isNotEmpty || onceLiveFiles.isNotEmpty;
     onceImages.clear();
-    for (final path in onceLiveFiles.values) {
+    final paths = onceLiveFiles.values.toList();
+    onceLiveFiles.clear();
+    for (final path in paths) {
       try {
         final f = File(path);
         if (await f.exists()) await f.delete();
       } catch (_) {}
     }
-    onceLiveFiles.clear();
-    notifyListeners();
+    if (notify && hadAny) {
+      notifyListeners();
+    }
   }
 
   // --- Deep Links ---
   void handleDeepLink(String raw) {
     final uri = Uri.tryParse(raw.trim());
     if (uri == null || uri.scheme != 'seeli') return;
-    if (!isLoggedIn) return;
+    if (!initialized || !isLoggedIn) {
+      _pendingDeepLink = raw;
+      return;
+    }
 
     switch (uri.host) {
       case 'camera':
